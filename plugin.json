@@ -1,0 +1,26 @@
+{
+  "id": "com.monetloader.autocomplete",
+  "name": "Monetloader AutoComplete",
+  "version": "1.0.0",
+  "main": "main.js",
+  "readme": "readme.md",
+  "icon": "icon.png",
+  "minVersionCode": 1008,
+  "price": 0,
+  "license": "MIT",
+  "author": {
+    "name": "Aarmaaa28",
+    "url": "https://github.com/Aarmaaa28"
+  },
+  "keywords": [
+    "lua",
+    "monetloader",
+    "samp",
+    "gta",
+    "autocomplete",
+    "mimgui",
+    "opcode",
+    "acode"
+  ],
+  "changelogs": "changelogs.md"
+}

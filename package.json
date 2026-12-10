@@ -1,0 +1,27 @@
+{
+  "name": "acode-plugin-monetloader-autocomplete",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autocomplete dan dokumentasi Lua Monetloader untuk Acode",
+  "author": "Aarmaaa28",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aarmaaa28/monetloader-autocomplete.git"
+  },
+  "homepage": "https://github.com/Aarmaaa28/monetloader-autocomplete",
+  "bugs": {
+    "url": "https://github.com/Aarmaaa28/monetloader-autocomplete/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
