@@ -13,6 +13,8 @@ the docs panel, on the plugin's home page, or in the plugin settings.
 - Completions while you type: opcodes, `samp*` functions, members of `imgui.` and `mimgui`,
   `sampfuncs.`, `sampev.`, module names in `require("...")`, even keys from local tables in the
   open file.
+  For these to pop up on their own, Acode's own **Live autocompletion** and
+  **Language completion** editor settings have to be on.
 - Tooltips show the signature, what the thing does, its opcode, and where it came from.
 - Typos get marked. Tap "Change to ..." and it swaps in the right name.
 - There's a "Documentation" button on the right side of the editor. That opens the docs.
@@ -63,6 +65,8 @@ dokumentasi, di halaman plugin, atau di pengaturan plugin.
 
 - Saran waktu ngetik: opcode, fungsi `samp*`, anggota `imgui.` dan `mimgui`, `sampfuncs.`,
   `sampev.`, nama modul di `require("...")`, sampai kunci tabel lokal di file yang lagi dibuka.
+  Biar saran ini muncul sendiri, pengaturan editor Acode **Live autocompletion**
+  dan **Language completion** harus menyala.
 - Tooltip berisi signature, keterangan, opcode, dan file asal.
 - Nama yang salah tulis ditandai, ada tombol "Ganti ke ..." buat langsung benerin.
 - Tombol "Dokumentasi" di sisi kanan editor.

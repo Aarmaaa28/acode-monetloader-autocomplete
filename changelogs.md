@@ -1,5 +1,17 @@
 # Changelogs
 
+## 1.1.1
+
+Fixed suggestions not showing up. Acode swaps in a fresh editor state when a
+file loads, and the plugin's hooks were attached to the old one, so typing
+gave nothing. The hooks now re-attach whenever the state changes. Also works
+on Acode 1.12 (970) and up, not just the newest builds.
+
+Saran yang tidak muncul sudah diperbaiki. Acode mengganti state editor waktu
+file selesai dimuat, dan hook plugin menempel di state lama, jadi mengetik
+tidak memunculkan apa-apa. Sekarang hook-nya menempel ulang setiap state
+berubah. Juga jalan di Acode 1.12 (970) ke atas, tidak hanya build terbaru.
+
 ## 1.1.0
 
 English and Indonesian, English first. The whole plugin now speaks both:

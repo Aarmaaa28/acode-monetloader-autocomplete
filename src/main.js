@@ -1542,9 +1542,8 @@ let page = null;
 let panel = null;
 let side = null;
 let view = null;
-let marked = null;
-let watcher = null;
-let retryTimer = null;
+let box = null;
+let timers = [];
 
 // a reloaded plugin leaves its old hooks behind; only the newest copy answers
 const session = {};
@@ -1603,33 +1602,49 @@ function closeTip(host) {
   }
 }
 
+// Acode swaps in a fresh editor state when a file loads or its mode changes,
+// and anything appended to the old state is gone with it. So this runs again
+// on every editor event and right before typing, and does nothing when the
+// current state already has the extensions.
 function attach() {
-  if (view) return;
   const manager = window.editorManager;
-  const live = manager && manager.editor;
-  if (!live || !live.state || !manager.isCodeMirror) return;
-  if (!cm) cm = need("codemirror");
-  if (!cm || !cm.state || !cm.lint) {
-    setTimeout(attach, 1200);
-    return;
+  if (!manager || !manager.isCodeMirror) return;
+  if (!cm) {
+    cm = need("codemirror") || {
+      state: need("@codemirror/state"),
+      view: need("@codemirror/view"),
+      autocomplete: need("@codemirror/autocomplete"),
+      lint: need("@codemirror/lint"),
+    };
   }
-  view = live;
-  const { EditorState, StateEffect, StateField } = cm.state;
-  if (!marked) marked = StateField.define({ create: () => 1, update: (value) => value });
-  if (live.state.field(marked, false)) return;
-  ensureStyle();
+  if (!cm.state || !cm.view) return;
+  if (!box) box = new cm.state.Compartment();
+  const panes = (manager.panes || []).map((pane) => pane && pane.editor).filter(Boolean);
+  for (const live of new Set([...panes, manager.editor].filter(Boolean))) {
+    if (!live.state || box.get(live.state) !== undefined) continue;
+    view = live;
+    ensureStyle();
+    live.dispatch({ effects: cm.state.StateEffect.appendConfig.of(box.of(extensions())) });
+    // keep the file's saved state in sync, or the next switch restores the
+    // state from before this dispatch and the extensions vanish again
+    const pane = live.__editorPane || (manager.panes || []).find((p) => p && p.editor === live);
+    const file = (pane && pane.activeFile) || (manager.editor === live ? manager.activeFile : null);
+    if (file && file.type === "editor") file.session = live.state;
+  }
+}
 
-  const extensions = [marked, EditorState.languageData.of(() => [{
+function extensions() {
+  const { EditorState } = cm.state;
+  const list = [EditorState.languageData.of(() => [{
     autocomplete(context) {
       if (!mine()) return null;
-      closeTip();
       const result = complete(context.state.doc.toString(), context.pos, context.explicit);
       return result && { from: result.from, validFor: /^[\w.]*$/, options: result.options };
     },
   }])];
 
   if (cm.view.hoverTooltip) {
-    extensions.push(cm.view.hoverTooltip((target, pos, side) => {
+    list.push(cm.view.hoverTooltip((target, pos, side) => {
       if (!mine()) return null;
       const word = target.state.wordAt(pos);
       if (!word || (word.from === pos && side < 0) || (word.to === pos && side > 0)) return null;
@@ -1664,8 +1679,8 @@ function attach() {
     }));
   }
 
-  if (cm.lint.linter) {
-    extensions.push(cm.lint.linter((self) => {
+  if (cm.lint && cm.lint.linter) {
+    list.push(cm.lint.linter((self) => {
       if (!mine() || self.state.doc.length > 60000) return [];
       const doc = self.state.doc;
       const found = [];
@@ -1702,12 +1717,22 @@ function attach() {
     }));
   }
 
-  live.dispatch({ effects: StateEffect.appendConfig.of(extensions) });
+  return list;
 }
 
 function detach() {
   closeTip();
   view = null;
+}
+
+// the state swap can land a beat after the event, so check again shortly after
+function reattach() {
+  if (!mine()) return;
+  attach();
+  for (const ms of [50, 250]) {
+    clearTimeout(timers[ms]);
+    timers[ms] = setTimeout(() => mine() && attach(), ms);
+  }
 }
 
 function showPanel() {
@@ -1835,35 +1860,20 @@ function start(host) {
     if (saved.minChars > 0) minChars = saved.minChars;
     if (saved.maxShown > 0) maxShown = saved.maxShown;
   }
-  attach();
-  // the editor can show up late; keep retrying for a bit, then watch the DOM
-  if (!retryTimer) {
-    const again = () => {
-      if (!retryTimer) return;
-      detach();
-      attach();
-    };
-    for (const ms of [250, 600, 1400, 3000, 6000, 12000]) setTimeout(again, ms);
-    if (typeof MutationObserver === "function") {
-      watcher = new MutationObserver(() => {
-        const live = window.editorManager && window.editorManager.editor;
-        if (!view && live && live.state) again();
-      });
-      watcher.observe(document.body || document.documentElement, { childList: true, subtree: true });
-    }
-    retryTimer = setTimeout(() => {
-      retryTimer = null;
-      if (watcher) watcher.disconnect();
-      watcher = null;
-    }, 12500);
-  }
+  reattach();
+  for (const ms of [600, 1400, 3000, 6000]) setTimeout(() => mine() && attach(), ms);
   sideButton();
   const manager = window.editorManager;
   if (manager && manager.on) {
-    manager.on("switch-file", () => { detach(); attach(); });
-    manager.on("file-loaded", () => closeTip());
+    for (const name of ["switch-file", "file-loaded", "new-file", "rename-file",
+      "editor-state-changed", "update:read-only"]) {
+      manager.on(name, reattach);
+    }
   }
-  if (!view) window.addEventListener("load", attach);
+  // last chance before a keystroke lands in a state that lost the extensions
+  for (const name of ["focusin", "pointerdown", "beforeinput"]) {
+    document.addEventListener(name, reattach, true);
+  }
   home();
 }
 
@@ -1877,12 +1887,37 @@ function stop() {
     }
     side = null;
   }
-  window.removeEventListener("load", attach);
-  if (watcher) watcher.disconnect();
-  watcher = null;
-  clearTimeout(retryTimer);
-  retryTimer = null;
+  for (const name of ["focusin", "pointerdown", "beforeinput"]) {
+    document.removeEventListener(name, reattach, true);
+  }
+  for (const timer of timers) clearTimeout(timer);
+  timers = [];
   detach();
+  const manager = window.editorManager;
+  if (manager && manager.off) {
+    for (const name of ["switch-file", "file-loaded", "new-file", "rename-file",
+      "editor-state-changed", "update:read-only"]) {
+      manager.off(name, reattach);
+    }
+  }
+  if (box && manager) {
+    const panes = (manager.panes || []).map((pane) => pane && pane.editor).filter(Boolean);
+    for (const live of new Set([...panes, manager.editor].filter(Boolean))) {
+      try {
+        if (live.state && box.get(live.state) !== undefined) {
+          live.dispatch({ effects: box.reconfigure([]) });
+        }
+      } catch {
+        // pane already gone
+      }
+    }
+    for (const file of manager.files || []) {
+      const state = file && file.session && (file.session.__rawState || file.session);
+      if (state && state.update && box.get(state) !== undefined) {
+        file.session = state.update({ effects: box.reconfigure([]) }).state;
+      }
+    }
+  }
   const host = page && (page.body || page);
   if (host) host.innerHTML = "";
   if (faSheet) faSheet.remove();

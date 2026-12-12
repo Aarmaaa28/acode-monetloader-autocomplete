@@ -1,11 +1,11 @@
 {
   "id": "com.monetloader.autocomplete",
   "name": "Monetloader AutoComplete",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "main": "main.js",
   "readme": "readme.md",
   "icon": "icon.png",
-  "minVersionCode": 1008,
+  "minVersionCode": 970,
   "price": 0,
   "license": "MIT",
   "author": {
