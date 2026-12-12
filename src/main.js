@@ -26,168 +26,173 @@ function el(tag, cls, text) {
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&quot;");
 
+// The docs borrow Acode's own theme colors, so the panel looks like part of
+// the app in whatever theme is on instead of bringing its own palette.
 const css = `
-#monet{--line:rgba(127,127,127,.26);--soft:rgba(127,127,127,.14);--fill:rgba(127,127,127,.06);
---fill2:rgba(127,127,127,.1);--accent:var(--link-text-color,#6ea8d8);
---bg:var(--bg-color,var(--background-color,#21252b));--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-display:block;padding-bottom:26px;font-size:14.5px;line-height:1.62;text-align:left;
--webkit-user-select:text;user-select:text;-webkit-touch-callout:default;scroll-padding-top:14px}
-@media(prefers-color-scheme:light){#monet{--bg:var(--bg-color,var(--background-color,#f4f4f5))}}
-#monet :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#monet button{user-select:none;-webkit-user-select:none}
+#monet{--line:var(--border-color,rgba(127,127,127,.25));
+--bg:var(--secondary-color,#2d3134);--text:var(--secondary-text-color,#e4e4e4);
+--head:var(--primary-color,#23272a);--head-text:var(--primary-text-color,#f5f5f5);
+--accent:var(--active-color,#4285f4);--link:var(--link-text-color,#8ab4f8);
+--mono:var(--editor-font-family,ui-monospace,Menlo,Consolas,monospace);
+display:block;padding-bottom:28px;background:var(--bg);color:var(--text);
+font-size:15px;line-height:1.55;text-align:left;
+-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#monet :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#monet button{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #monet [hidden]{display:none!important}
-#monet .bar{position:sticky;top:0;z-index:3;display:flex;gap:1px;overflow-x:auto;padding:0 10px;
-border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
+#monet .bar{position:sticky;top:0;z-index:3;display:flex;overflow-x:auto;
+background:var(--head);color:var(--head-text);scrollbar-width:none}
 #monet .bar::-webkit-scrollbar,#monet .rail::-webkit-scrollbar{display:none}
-#monet .bar button{flex:none;margin-bottom:-1px;padding:10px 9px 8px;border:0;border-bottom:2px solid transparent;
-background:none;color:inherit;font:inherit;font-size:13px;line-height:1.3;opacity:.72;cursor:pointer}
-#monet .bar button:hover{opacity:1}
-#monet .bar button.on{border-bottom-color:var(--accent);opacity:1}
-#monet .bar .abbr{display:inline-block;margin-right:5px;font:600 9.5px/1 var(--mono);letter-spacing:.06em;opacity:.5}
-#monet .subbar{position:sticky;top:37px;z-index:2;display:grid;gap:6px;padding:7px 10px 8px;
-border-bottom:1px solid var(--line);background:var(--bg)}
-#monet .subrow{display:flex;align-items:baseline;gap:8px;min-width:0}
-#monet .sub-label{flex:none;font:600 9.5px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.45}
-#monet .rail{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-#monet .rail button{flex:none;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:none;
-color:inherit;font:inherit;font-size:12px;line-height:1.5;white-space:nowrap;opacity:.75;cursor:pointer}
-#monet .rail button:hover{opacity:1;border-color:var(--accent)}
-#monet .rail button.on{opacity:1;border-color:var(--accent);background:color-mix(in oklab,var(--accent) 16%,transparent)}
-#monet .subbar+.head{padding-top:6px}
-#monet .find{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--soft)}
-#monet .find input{flex:1;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);
-border-radius:6px;background:var(--fill);color:inherit;font:inherit;font-size:13.5px;outline:none;
+#monet .bar button{flex:none;padding:11px 12px 9px;border:0;background:none;
+color:inherit;font:inherit;font-size:13.5px;line-height:1.3;white-space:nowrap;
+opacity:.7;cursor:pointer}
+#monet .bar button.on{background:var(--bg);color:var(--text);opacity:1;
+box-shadow:inset 0 -2px 0 var(--accent)}
+#monet .bar .abbr{margin-right:5px;font:11px var(--mono);opacity:.55}
+#monet .subbar{position:sticky;top:41px;z-index:2;display:grid;gap:2px;
+padding:6px 12px 7px;border-bottom:1px solid var(--line);background:var(--bg)}
+#monet .subrow{display:flex;align-items:center;gap:10px;min-width:0}
+#monet .sub-label{flex:none;font-size:12.5px;opacity:.6}
+#monet .rail{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+#monet .rail button{flex:none;padding:6px 8px;border:0;background:none;
+color:inherit;font:inherit;font-size:13px;white-space:nowrap;opacity:.75;cursor:pointer}
+#monet .rail button.on{opacity:1;font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+#monet .find{display:flex;align-items:center;gap:8px;padding:10px 12px;
+border-bottom:1px solid var(--line)}
+#monet .find input{flex:1;min-width:0;height:40px;padding:0 10px;
+border:1px solid var(--line);border-radius:4px;background:var(--head);
+color:var(--head-text);font:inherit;font-size:15px;outline:none;
 -webkit-user-select:text;user-select:text}
-#monet .find input::placeholder{opacity:.6}
 #monet .find input:focus{border-color:var(--accent)}
-#monet .find .count{flex:none;font:11.5px/1.4 var(--mono);opacity:.6;white-space:nowrap}
-#monet .find .lang{flex:none;display:flex;gap:2px}
-#monet .find .lang button{min-height:38px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;
-background:none;color:inherit;font:600 12px/1 var(--mono);cursor:pointer;opacity:.55}
-#monet .find .lang button.on{opacity:1;border-color:var(--accent)}
-#monet .head{max-width:860px;margin-inline:auto;padding:18px 16px 2px}
-#monet .crumb{margin:0 0 6px;font:11px/1.4 var(--mono);letter-spacing:.04em;opacity:.55}
-#monet .crumb .sep{margin:0 6px}
-#monet .head h2{margin:0;font-size:clamp(19px,4.6cqi + 12px,23px);line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
-#monet .head h2 small{display:block;margin-top:4px;font-size:12px;font-weight:400;opacity:.58}
-#monet .toc{margin:14px 0 0;padding:10px 12px 11px;border-left:2px solid var(--line)}
-#monet .toc-h{margin:0 0 6px;font:600 10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.55}
-#monet .toc ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none}
+#monet .find .count{flex:none;font-size:12.5px;opacity:.65;white-space:nowrap}
+#monet .find .lang{flex:none;display:flex}
+#monet .find .lang button{height:40px;padding:0 11px;border:1px solid var(--line);
+background:none;color:inherit;font:600 12.5px var(--mono);cursor:pointer;opacity:.65}
+#monet .find .lang button:first-child{border-radius:4px 0 0 4px}
+#monet .find .lang button:last-child{border-left:0;border-radius:0 4px 4px 0}
+#monet .find .lang button.on{background:var(--accent);
+color:var(--active-text-color,#fff);border-color:var(--accent);opacity:1}
+#monet .head{max-width:820px;margin:0 auto;padding:16px 14px 0}
+#monet .crumb{margin:0 0 4px;font-size:12.5px;opacity:.6}
+#monet .crumb .sep{margin:0 5px}
+#monet .head h2{margin:0;font-size:21px;line-height:1.3;overflow-wrap:anywhere}
+#monet .head h2 small{display:block;margin-top:3px;font-size:13px;font-weight:400;opacity:.65}
+#monet .toc{margin-top:14px}
+#monet .toc-h{margin:0 0 4px;font-size:13px;font-weight:600}
+#monet .toc ul{margin:0;padding:0;list-style:none}
 #monet .toc li{margin:0}
-#monet .jump,#monet .out{color:var(--accent);text-decoration:underline;
-text-decoration-color:color-mix(in oklab,var(--accent) 45%,transparent);text-underline-offset:2px;
-cursor:pointer;touch-action:manipulation}
-#monet .jump:hover,#monet .out:hover{text-decoration-color:currentColor}
-#monet .toc .jump{font-size:12.5px;line-height:1.9;color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
-#monet .toc .jump:hover{color:var(--accent);text-decoration-color:currentColor}
-#monet .body{max-width:860px;margin-inline:auto;padding:0 12px}
-#monet .head+.body>section:first-child{margin-top:6px}
-#monet section{margin:18px 0 0;padding:14px 0 2px;border-top:1px solid var(--soft);
+#monet .toc .jump{display:block;padding:5px 0;font-size:14px}
+#monet .jump,#monet .out{color:var(--link);text-decoration:underline;
+text-underline-offset:2px;cursor:pointer;touch-action:manipulation}
+#monet .body{max-width:820px;margin:0 auto;padding:0 14px}
+#monet section{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
 content-visibility:auto;contain-intrinsic-size:auto 180px}
-#monet .body>div>h2:first-child{margin-top:24px}
-#monet h2{margin:28px 12px 0;font-size:17px;line-height:1.3}
-#monet h3{margin:0 0 9px;font-size:13.5px;font-weight:600;line-height:1.4;opacity:.92}
-#monet h1,#monet h2,#monet h3,#monet h4{scroll-margin-top:58px}
-#monet h4,#monet h5,#monet h6{margin:14px 0 6px;font-size:13px;font-weight:600;line-height:1.4}
-#monet p,#monet ul,#monet ol,#monet blockquote{max-width:68ch}
-#monet p{margin:9px 0}
-#monet ul,#monet ol{margin:8px 0;padding-left:20px}
-#monet ol{padding-left:22px}
-#monet li{margin:0 0 5px}
+#monet .body>div>h2:first-child{margin-top:20px}
+#monet h2{margin:24px 14px 0;font-size:18px;line-height:1.3}
+#monet h3{margin:0 0 8px;font-size:15.5px;line-height:1.4}
+#monet h1,#monet h2,#monet h3,#monet h4{scroll-margin-top:96px}
+#monet h4,#monet h5,#monet h6{margin:14px 0 6px;font-size:14.5px;line-height:1.4}
+#monet p{margin:8px 0}
+#monet ul,#monet ol{margin:8px 0;padding-left:22px}
+#monet li{margin:0 0 4px}
 #monet li>ul,#monet li>ol{margin:4px 0 2px}
-#monet li::marker{color:var(--accent)}
-#monet b,#monet strong{font-weight:600}
-#monet mark{padding:0 2px;border-radius:3px;background:color-mix(in oklab,var(--accent) 22%,transparent);color:inherit}
-#monet a{color:var(--accent);text-underline-offset:2px}
-#monet kbd{padding:1px 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;font:11px/1.4 var(--mono)}
+#monet mark{padding:0 1px;background:var(--accent);color:var(--active-text-color,#fff)}
+#monet a{color:var(--link)}
+#monet kbd{padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;
+border-radius:3px;font:12px var(--mono)}
 #monet sup,#monet sub{font-size:.75em;line-height:0}
-#monet img{max-width:100%;height:auto;margin:8px 0;border-radius:6px}
-#monet blockquote{margin:10px 0;padding:2px 0 2px 12px;border-left:2px solid var(--accent)}
+#monet img{max-width:100%;height:auto;margin:8px 0}
+#monet blockquote{margin:10px 0;padding:2px 0 2px 12px;
+border-left:3px solid var(--line);opacity:.9}
 #monet blockquote p{margin:5px 0}
 #monet hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
-#monet li:has(>input[type="checkbox"]){list-style:none;margin-left:-20px}
+#monet li:has(>input[type="checkbox"]){list-style:none;margin-left:-22px}
 #monet li input[type="checkbox"]{margin-right:7px;accent-color:var(--accent)}
-#monet th[style*="right"],#monet td[style*="right"]{font-variant-numeric:tabular-nums}
-#monet code{padding:.5px 4px;border-radius:4px;background:var(--fill2);font:12.8px/1.5 var(--mono);overflow-wrap:anywhere}
-#monet .code{margin:11px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-#monet .cph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 4px 3px 10px;
-border-bottom:1px solid var(--soft);background:var(--fill2);font:10.5px/1.4 var(--mono);
-letter-spacing:.05em;text-transform:uppercase;opacity:.75}
-#monet pre{margin:0;padding:10px 12px 11px;background:none;overflow-x:auto;
+#monet code{padding:1px 4px;border-radius:3px;background:var(--head);
+color:var(--head-text);font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+#monet .code{margin:10px 0;border:1px solid var(--line);border-radius:4px;
+overflow:hidden;background:var(--head);color:var(--head-text)}
+#monet .cph{display:flex;align-items:center;justify-content:space-between;gap:8px;
+padding:2px 6px 2px 10px;border-bottom:1px solid var(--line);font-size:12px;opacity:.85}
+#monet pre{margin:0;padding:10px 12px;overflow-x:auto;
 -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-#monet pre code{display:block;padding:0;background:none;font-size:12.2px;line-height:1.6;white-space:pre;tab-size:2}
-#monet .copy-button{min-height:26px;padding:2px 9px;border:1px solid var(--line);border-radius:5px;background:none;
-color:inherit;font:600 11px/1.5 var(--mono);opacity:.85;cursor:pointer}
-#monet .copy-button:hover{border-color:var(--accent);opacity:1}
-#monet .scroll{margin:11px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-#monet table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-#monet th,#monet td{padding:7px 9px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
-#monet th{position:sticky;top:0;background:var(--fill2);font-size:11.5px;font-weight:600;white-space:nowrap}
-#monet tr:last-child td{border-bottom:0}
-#monet h3.key{margin:18px 0 0;padding-top:11px;border-top:1px solid var(--soft);
-font:600 13px/1.45 var(--mono);opacity:1;overflow-wrap:anywhere}
-#monet section>h3.key:first-of-type{margin-top:4px;border-top:0;padding-top:0}
-#monet h3.key~p{margin:0;padding:1px 0;font-size:13.4px;line-height:1.6}
-#monet h3.key~p strong{display:inline-block;min-width:84px;margin-right:6px;font-size:10.5px;font-weight:600;
-letter-spacing:.05em;text-transform:uppercase;opacity:.5;vertical-align:1px}
+#monet pre code{display:block;padding:0;background:none;color:inherit;
+font-size:13px;line-height:1.55;white-space:pre;tab-size:2}
+#monet .copy-button{min-height:32px;padding:2px 8px;border:0;background:none;
+color:inherit;font:inherit;font-size:12.5px;text-decoration:underline;
+text-underline-offset:2px;cursor:pointer}
+#monet .scroll{margin:10px 0;overflow-x:auto;
+-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#monet table{width:100%;border-collapse:collapse;font-size:13.5px}
+#monet th,#monet td{padding:6px 9px;border:1px solid var(--line);
+text-align:left;vertical-align:top}
+#monet th{background:var(--head);color:var(--head-text);font-weight:600;white-space:nowrap}
+#monet h3.key{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);
+font:600 13.5px/1.5 var(--mono);overflow-wrap:anywhere}
+#monet section>h3.key:first-of-type{margin-top:2px;border-top:0;padding-top:0}
+#monet h3.key~p{margin:0;padding:1px 0;font-size:14px}
+#monet h3.key~p strong{display:inline-block;min-width:88px;margin-right:6px;
+font-weight:600;opacity:.65}
 #monet h3.key+p{margin-top:3px}
-#monet p code{font-size:12.6px}
-#monet .more{display:block;width:100%;min-height:40px;margin-top:10px;padding:9px;border:1px dashed var(--line);
-border-radius:6px;background:none;color:inherit;font:inherit;font-size:12.5px;opacity:.85;cursor:pointer}
-#monet .more:hover{border-color:var(--accent);background:var(--fill)}
+#monet .more{display:block;width:100%;min-height:42px;margin-top:12px;padding:9px;
+border:1px solid var(--line);border-radius:4px;background:var(--head);
+color:var(--head-text);font:inherit;font-size:13.5px;cursor:pointer}
+#monet .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));
+gap:6px;margin:10px 0}
 #monet .icons .more{grid-column:1/-1}
-#monet .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:5px;margin:10px 0}
-#monet .ic{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px;padding:9px 5px 8px;
-border:1px solid var(--soft);border-radius:6px;background:none;color:inherit;font:inherit;text-align:center;
-cursor:pointer;transition:background-color 120ms linear,border-color 120ms linear}
-#monet .ic:hover{border-color:var(--line);background:var(--fill)}
-#monet .ic.on{border-color:var(--accent);background:color-mix(in oklab,var(--accent) 15%,transparent)}
-#monet .ic .fg{font-size:26px;line-height:1.15}
-#monet .ic-name{margin-top:1px;font:10.5px/1.3 var(--mono);overflow-wrap:anywhere}
-#monet .ic-code{padding:0;background:none;font:10px/1.4 var(--mono);font-variant-numeric:tabular-nums;opacity:.68}
-#monet .ic small{display:block;margin-top:1px;font-size:10px;line-height:1.35;overflow-wrap:anywhere;opacity:.6}
+#monet .ic{display:flex;flex-direction:column;align-items:center;gap:2px;
+min-height:82px;padding:10px 5px 8px;border:1px solid var(--line);border-radius:4px;
+background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+#monet .ic.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#monet .ic .fg{font-size:25px;line-height:1.2}
+#monet .ic-name{margin-top:1px;font:11px/1.35 var(--mono);overflow-wrap:anywhere}
+#monet .ic-code{padding:0;background:none;color:inherit;font:10.5px/1.4 var(--mono);opacity:.65}
+#monet .ic small{display:block;margin-top:1px;font-size:10.5px;line-height:1.35;
+overflow-wrap:anywhere;opacity:.6}
 #monet .ic-pair .fg{font-size:10px;line-height:1;opacity:.8}
 #monet .steps{margin:4px 0 0;padding:0;list-style:none}
-#monet .steps li{margin:0;padding:8px 0 9px;border-bottom:1px solid var(--line)}
+#monet .steps li{margin:0;padding:9px 0 10px;border-bottom:1px solid var(--line)}
 #monet .steps li:last-child{border-bottom:0}
 #monet .steps li.done{opacity:.55}
 #monet .steps li.done .step-h strong{text-decoration:line-through}
-#monet .step-h{display:flex;align-items:center;gap:9px;margin:0 0 2px}
-#monet .step-h strong{font-size:13.5px;font-weight:600}
-#monet .tick{flex:none;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;
-background:none;color:inherit;font:600 11px/1 var(--mono);cursor:pointer}
-#monet .tick[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--bg)}
-#monet .steps li>p:last-child{margin:0 0 0 31px;font-size:13px;opacity:.85}
-#monet .empty{margin:22px 0;text-align:center;font-size:13.5px;opacity:.62}
-#monet .credit{margin:22px 16px 0;font-size:11px;line-height:1.55;opacity:.5}
-#monet .toast{position:fixed;left:50%;bottom:24px;z-index:40;max-width:min(86vw,420px);padding:8px 13px;
-border:1px solid var(--line);border-left:3px solid #c07a4e;border-radius:6px;background:var(--bg);
-font-size:12.5px;line-height:1.45;opacity:0;visibility:hidden;transform:translate(-50%,4px);
-transition:opacity 140ms linear,transform 140ms linear,visibility 0s linear 140ms}
+#monet .step-h{display:flex;align-items:center;gap:10px;margin:0 0 2px}
+#monet .step-h strong{font-size:14.5px}
+#monet .tick{flex:none;width:24px;height:24px;padding:0;border:1px solid var(--line);
+border-radius:4px;background:none;color:inherit;font:600 12px var(--mono);cursor:pointer}
+#monet .tick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
+color:var(--active-text-color,#fff)}
+#monet .steps li>p:last-child{margin:0 0 0 34px;font-size:14px;opacity:.88}
+#monet .empty{margin:24px 0;text-align:center;opacity:.65}
+#monet .credit{margin:24px 14px 0;font-size:12px;line-height:1.5;opacity:.55}
+#monet .toast{position:fixed;left:50%;bottom:24px;z-index:40;
+max-width:min(86vw,420px);padding:9px 13px;border-radius:4px;
+background:var(--popup-background-color,#23272a);color:var(--popup-text-color,#f5f5f5);
+box-shadow:0 4px 16px var(--box-shadow-color,rgba(0,0,0,.35));
+font-size:13.5px;line-height:1.45;opacity:0;visibility:hidden;
+transform:translate(-50%,4px);transition:opacity 120ms linear,transform 120ms linear,visibility 0s linear 120ms}
 #monet .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);
-transition:opacity 140ms linear,transform 140ms linear}
+transition:opacity 120ms linear,transform 120ms linear}
 #monet .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
 clip-path:inset(50%);white-space:nowrap}
-@media(max-width:380px){#monet .icons{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
-#monet .toc ul{display:block}}
-@media(pointer:coarse){#monet .copy-button{min-height:34px;padding:5px 11px}
-#monet .bar button{padding-block:12px 9px}}
-@media(prefers-reduced-motion:reduce){#monet .ic,#monet .toast{transition:none}
-#monet .toast{transform:translate(-50%,0)}}
-.home{padding:16px 16px 20px;font-size:14.5px;line-height:1.62}
-.home p{margin:9px 0;max-width:68ch}
-.home ul{margin:8px 0;padding-left:20px;max-width:68ch}
-.home li{margin:0 0 5px}
-.home .open{min-height:44px;margin:6px 0 10px;padding:9px 16px;border:1px solid rgba(127,127,127,.4);
-border-radius:6px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
-.home .open:hover{border-color:var(--link-text-color,#6ea8d8)}
-.home .fine{font-size:12px;opacity:.55}
-.monet-doc{min-width:180px;max-width:min(420px,80vw);font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:inherit}
-.monet-sig{margin-bottom:5px;padding:5px 7px;border-radius:6px;background:rgba(127,127,127,.15);overflow-x:auto}
-.monet-sig pre{margin:0;white-space:pre-wrap;word-break:break-word;color:inherit}
+@media(max-width:380px){#monet .icons{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+@media(prefers-reduced-motion:reduce){#monet .toast{transition:none;transform:translate(-50%,0)}}
+.home{padding:16px 14px 20px;background:var(--secondary-color,#2d3134);
+color:var(--secondary-text-color,#e4e4e4);font-size:15px;line-height:1.55}
+.home p{margin:8px 0}
+.home ul{margin:8px 0;padding-left:22px}
+.home li{margin:0 0 4px}
+.home .open{min-height:44px;margin:8px 0 12px;padding:10px 18px;border:0;border-radius:4px;
+background:var(--button-background-color,#4285f4);color:var(--button-text-color,#fff);
+font:inherit;font-weight:600;cursor:pointer}
+.home .fine{font-size:12.5px;opacity:.6}
+.monet-doc{min-width:180px;max-width:min(420px,80vw);font-size:13px;line-height:1.5;color:inherit}
+.monet-sig{margin-bottom:6px;padding:6px 8px;border-radius:4px;
+background:rgba(127,127,127,.18);overflow-x:auto}
+.monet-sig pre{margin:0;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;
+white-space:pre-wrap;word-break:break-word;color:inherit}
 .monet-note{margin:2px 0 5px;white-space:pre-wrap}
-.monet-kv{margin-top:2px;font-size:11.5px;opacity:.75}
-.monet-src{margin-top:5px;font-size:11px;opacity:.55}
+.monet-kv{margin-top:2px;font-size:12.5px;opacity:.8}
+.monet-src{margin-top:6px;font-size:11.5px;opacity:.6}
 .cm-tooltip-autocomplete .cm-completionIcon{width:13px;box-sizing:border-box;font-size:0;opacity:.8}
 .cm-tooltip-autocomplete .cm-completionIcon::before{content:"\\00b7";font:700 11px/1 ui-monospace,Menlo,monospace}
 .cm-tooltip-autocomplete .cm-completionIcon-function::before{content:"\\0192"}
@@ -196,15 +201,14 @@ border-radius:6px;background:none;color:inherit;font:inherit;font-weight:600;cur
 .cm-tooltip-autocomplete .cm-completionIcon-enum::before{content:"e"}
 .cm-tooltip-autocomplete .cm-completionIcon-constant::before{content:"c"}
 .cm-tooltip-autocomplete .cm-completionIcon-namespace::before{content:"n"}
-.cm-tooltip-autocomplete .cm-completionMatchedText{font-weight:700;text-decoration:none;color:var(--link-text-color,inherit)}
+.cm-tooltip-autocomplete .cm-completionMatchedText{font-weight:700;text-decoration:none}
 .cm-tooltip.cm-tooltip-autocomplete{max-width:min(560px,92vw)!important}
-.cm-tooltip-autocomplete .cm-completionInfo,.cm-tooltip-hover{padding:9px 11px;
-border:1px solid var(--border-color,rgba(130,170,255,.4));border-radius:9px;
-background:var(--secondary-color,#1f2430);color:var(--secondary-text-color,#e6e9ef);
-box-shadow:0 8px 22px var(--box-shadow-color,rgba(0,0,0,.4))}
-.monet-hover .monet-sig{background:rgba(127,127,127,.18)}
+.cm-tooltip-autocomplete .cm-completionInfo,.cm-tooltip-hover{padding:10px 12px;
+border:1px solid var(--popup-border-color,var(--border-color,rgba(127,127,127,.3)));
+border-radius:4px;background:var(--popup-background-color,#23272a);
+color:var(--popup-text-color,#f5f5f5);
+box-shadow:0 4px 16px var(--box-shadow-color,rgba(0,0,0,.35))}
 `;
-
 // Small markdown renderer, only what the bundled docs actually use:
 // headings, lists, tables, code fences, links, bold/italic, inline code.
 const slug = (s) => String(s).toLowerCase().replace(/[^\w\s-]/g, "").trim()

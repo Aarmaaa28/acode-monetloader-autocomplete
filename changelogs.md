@@ -1,5 +1,17 @@
 # Changelogs
 
+## 1.1.2
+
+The docs panel now uses Acode's own theme colors, so it matches the app
+instead of looking like a web page dropped into it. Tabs look like Acode's
+file tabs, code blocks and tables use the header color, and the pill buttons,
+dashed outlines, and tiny uppercase labels are gone.
+
+Panel dokumentasi sekarang memakai warna tema Acode sendiri, jadi nyambung
+dengan aplikasinya, bukan seperti halaman web yang ditempel. Tab-nya seperti
+tab file Acode, blok kode dan tabel memakai warna header, dan tombol pil,
+garis putus-putus, serta label huruf kapital kecil-kecil sudah dibuang.
+
 ## 1.1.1
 
 Fixed suggestions not showing up. Acode swaps in a fresh editor state when a

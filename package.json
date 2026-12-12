@@ -1,6 +1,6 @@
 {
   "name": "acode-plugin-monetloader-autocomplete",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "description": "MonetLoader Lua autocomplete and docs for Acode / Autocomplete dan dokumentasi Lua MonetLoader untuk Acode",
   "author": "Aarmaaa28",
