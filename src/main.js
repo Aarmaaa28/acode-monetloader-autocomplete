@@ -1515,7 +1515,7 @@ function mountPanel() {
   return root;
 }
 
-const PLUGIN_ID = "com.monetloader.autocomplete";
+const PLUGIN_ID = "plugin.monetloader.autocomplete";
 let page = null, panel = null, side = null, view = null, box = null, timers = [], started = false;
 
 // only the newest copy answers after a reload

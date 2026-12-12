@@ -1,5 +1,5 @@
 {
-  "id": "com.monetloader.autocomplete",
+  "id": "plugin.monetloader.autocomplete",
   "name": "Monetloader AutoComplete",
   "version": "1.0.0",
   "main": "main.js",
