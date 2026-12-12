@@ -1,7 +1,7 @@
 {
   "id": "com.monetloader.autocomplete",
   "name": "Monetloader AutoComplete",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "main": "main.js",
   "readme": "readme.md",
   "icon": "icon.png",

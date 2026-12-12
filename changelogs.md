@@ -1,6 +1,6 @@
 # Changelogs
 
-## 1.1.0
+## 1.0.0
 
 English and Indonesian, English first. The whole plugin now speaks both:
 the UI, all 27 guide pages, every entry description, RPC notes, and error
@@ -37,8 +37,3 @@ aplikasinya, bukan seperti halaman web yang ditempel. Tab-nya seperti tab
 file Acode, blok kode dan tabel memakai warna header, dan tombol pil, garis
 putus-putus, serta label huruf kapital kecil-kecil sudah dibuang.
 
-## 1.0.0
-
-First release.
-
-Rilis pertama.
