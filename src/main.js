@@ -1622,13 +1622,17 @@ function attach() {
     };
   }
   if (!cm.state || !cm.view) return;
-  if (!box) box = new cm.state.Compartment();
+  // kept on window so a plugin reload reuses the same compartment and can
+  // replace the old copy's extensions instead of stacking a second set
+  if (!box) box = window.__monetBox || (window.__monetBox = new cm.state.Compartment());
   const panes = (manager.panes || []).map((pane) => pane && pane.editor).filter(Boolean);
   for (const live of new Set([...panes, manager.editor].filter(Boolean))) {
-    if (!live.state || box.get(live.state) !== undefined) continue;
+    if (!live.state || box.get(live.state) === extensions()) continue;
     view = live;
     ensureStyle();
-    live.dispatch({ effects: cm.state.StateEffect.appendConfig.of(box.of(extensions())) });
+    live.dispatch({ effects: box.get(live.state) === undefined
+      ? cm.state.StateEffect.appendConfig.of(box.of(extensions()))
+      : box.reconfigure(extensions()) });
     // keep the file's saved state in sync, or the next switch restores the
     // state from before this dispatch and the extensions vanish again
     const pane = live.__editorPane || (manager.panes || []).find((p) => p && p.editor === live);
@@ -1637,15 +1641,44 @@ function attach() {
   }
 }
 
+// This has to be one stable function. CodeMirror tells sources apart by
+// identity, and languageData callbacks run again on every state change, so a
+// fresh inline function each time looks like a brand new source: the old
+// query never settles, it just re-runs forever and no popup ever opens.
+function completionSource(context) {
+  if (!mine()) return null;
+  const result = complete(context.state.doc.toString(), context.pos, context.explicit);
+  // filter off: complete() already ranked these, and CodeMirror's own matcher
+  // would drop the substring and camelCase hits
+  return result && { from: result.from, filter: false, options: result.options };
+}
+
+let ext = null;
+let kick = null;
+
 function extensions() {
+  if (ext) return ext;
   const { EditorState } = cm.state;
-  const list = [EditorState.languageData.of(() => [{
-    autocomplete(context) {
-      if (!mine()) return null;
-      const result = complete(context.state.doc.toString(), context.pos, context.explicit);
-      return result && { from: result.from, validFor: /^[\w.]*$/, options: result.options };
-    },
-  }])];
+  const list = [EditorState.languageData.of(() => [{ autocomplete: completionSource }])];
+
+  // Acode only opens suggestions while typing when its own Live
+  // autocompletion setting is on. This plugin has its own on/off switch, so
+  // ask for the popup directly instead of depending on that setting.
+  if (cm.autocomplete && cm.autocomplete.startCompletion && cm.view.EditorView) {
+    list.push(cm.view.EditorView.updateListener.of((update) => {
+      if (!enabled || !mine() || !update.docChanged) return;
+      if (!update.transactions.some((tr) => tr.isUserEvent("input.type"))) return;
+      clearTimeout(kick);
+      kick = setTimeout(() => {
+        if (!mine() || cm.autocomplete.completionStatus(update.view.state)) return;
+        const pos = update.view.state.selection.main.head;
+        const ctx = context(update.view.state.doc.toString(), pos);
+        if (ctx.kind === "comment" || ctx.kind === "string") return;
+        if (ctx.kind === "global" && ctx.prefix.length < minChars) return;
+        cm.autocomplete.startCompletion(update.view);
+      }, 150);
+    }));
+  }
 
   if (cm.view.hoverTooltip) {
     list.push(cm.view.hoverTooltip((target, pos, side) => {
@@ -1721,7 +1754,8 @@ function extensions() {
     }));
   }
 
-  return list;
+  ext = list;
+  return ext;
 }
 
 function detach() {
