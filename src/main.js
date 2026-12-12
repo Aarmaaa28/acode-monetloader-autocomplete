@@ -1,6 +1,5 @@
-// Monetloader AutoComplete for Acode: completions, tooltips, typo markers
-// and a docs panel for MonetLoader Lua (GTA SA-MP). English first,
-// Indonesian second; the data files carry both (xe/titleEn/mdEn vs x/title/md).
+// MonetLoader completions, tooltips and docs for Acode. English first,
+// Indonesian second; data files carry both (xe/titleEn/mdEn vs x/title/md).
 import db from "./data/db.json";
 import rpc from "./data/rpc.json";
 import fa from "./data/fa.json";
@@ -28,8 +27,7 @@ function el(tag, cls, text) {
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&quot;");
 
-// The docs borrow Acode's own theme colors, so the panel looks like part of
-// the app in whatever theme is on instead of bringing its own palette.
+// docs use Acode's theme colors, no palette of our own
 const css = `
 #monet{--line:var(--border-color,rgba(127,127,127,.25));
 --bg:var(--secondary-color,#2d3134);--text:var(--secondary-text-color,#e4e4e4);
@@ -203,7 +201,7 @@ white-space:pre-wrap;word-break:break-word;color:inherit}
 .cm-tooltip-autocomplete .cm-completionIcon-enum::before{content:"e"}
 .cm-tooltip-autocomplete .cm-completionIcon-constant::before{content:"c"}
 .cm-tooltip-autocomplete .cm-completionIcon-namespace::before{content:"n"}
-.cm-tooltip-autocomplete .cm-completionMatchedText{font-weight:700;text-decoration:none}
+.cm-tooltip-autocomplete .cm-completionMatchedText{font-weight:700;text-decoration:none;color:var(--link-text-color,var(--active-color))}
 .cm-tooltip.cm-tooltip-autocomplete{max-width:min(560px,92vw)!important}
 .cm-tooltip-autocomplete .cm-completionInfo,.cm-tooltip-hover{padding:10px 12px;
 border:1px solid var(--popup-border-color,var(--border-color,rgba(127,127,127,.3)));
@@ -211,8 +209,7 @@ border-radius:4px;background:var(--popup-background-color,#23272a);
 color:var(--popup-text-color,#f5f5f5);
 box-shadow:0 4px 16px var(--box-shadow-color,rgba(0,0,0,.35))}
 `;
-// Small markdown renderer, only what the bundled docs actually use:
-// headings, lists, tables, code fences, links, bold/italic, inline code.
+// markdown, only what the bundled docs use
 const slug = (s) => String(s).toLowerCase().replace(/[^\w\s-]/g, "").trim()
   .replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 60) || "section";
 
@@ -360,7 +357,6 @@ const plain = (src) => md(src)
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
   .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
-// Completion data, indexed once at load.
 const byLabel = new Map();
 const byModule = new Map();
 const members = new Map();
@@ -546,7 +542,7 @@ function complete(text, pos, explicit) {
       for (const e of byModule.get(module)) if (e.l.toLowerCase().startsWith(typed)) push(e, e.l);
     } else {
       for (const key of scope.get(ctx.root) || []) {
-        if (!key.startsWith(typed)) continue;
+        if (!key.toLowerCase().startsWith(typed)) continue;
         push(null, key, {
           detail: "field " + ctx.root, type: "property",
           note: pick("`" + ctx.root + "." + key + "`, a key of the `" + ctx.root + "` table in this file.",
@@ -651,8 +647,7 @@ function typo(name) {
   return best;
 }
 
-// Docs panel pages. Each page builds a list of <section> cards; the panel
-// shows, searches and filters them.
+// docs pages build <section> cards; the panel searches and filters them
 const groups = [
   { id: "opcode", abbr: "OP", mods: ["opcode"],
     title: ["Game opcodes", "Opcode game"],
@@ -1542,7 +1537,6 @@ function mountPanel() {
   return root;
 }
 
-// Acode glue: editor hooks, plugin page, settings, side button.
 const PLUGIN_ID = "com.monetloader.autocomplete";
 let page = null;
 let panel = null;
@@ -1608,10 +1602,9 @@ function closeTip(host) {
   }
 }
 
-// Acode swaps in a fresh editor state when a file loads or its mode changes,
-// and anything appended to the old state is gone with it. So this runs again
-// on every editor event and right before typing, and does nothing when the
-// current state already has the extensions.
+// Acode swaps in a fresh editor state when a file loads, and extensions on
+// the old state go with it, so this re-runs on editor events and before
+// typing. It does nothing when the state already has them.
 function attach() {
   const manager = window.editorManager;
   if (!manager) return;
@@ -1649,10 +1642,9 @@ function attach() {
   }
 }
 
-// This has to be one stable function. CodeMirror tells sources apart by
-// identity, and languageData callbacks run again on every state change, so a
-// fresh inline function each time looks like a brand new source: the old
-// query never settles, it just re-runs forever and no popup ever opens.
+// one stable function: CodeMirror tells sources apart by identity, and a
+// fresh inline function per languageData call looks like a new source every
+// time, so the query never settles and no popup opens
 function completionSource(context) {
   if (!mine()) return null;
   let result = null;
@@ -1662,9 +1654,10 @@ function completionSource(context) {
     lastError = String(error && error.message || error);
     return null;
   }
-  // filter off: complete() already ranked these, and CodeMirror's own matcher
-  // would drop the substring and camelCase hits
-  return result && { from: result.from, filter: false, options: result.options };
+  // no filter:false here: CodeMirror's matcher is what paints the typed
+  // letters inside each suggestion, and every label we return contains the
+  // typed text as a subsequence, so nothing gets dropped
+  return result && { from: result.from, validFor: /^[\w.]*$/, options: result.options };
 }
 
 let ext = null;
@@ -1675,9 +1668,8 @@ function extensions() {
   const { EditorState } = cm.state;
   const list = [EditorState.languageData.of(() => [{ autocomplete: completionSource }])];
 
-  // Acode only opens suggestions while typing when its own Live
-  // autocompletion setting is on. This plugin has its own on/off switch, so
-  // ask for the popup directly instead of depending on that setting.
+  // ask for the popup ourselves instead of depending on Acode's Live
+  // autocompletion setting; this plugin has its own on/off switch
   if (cm.autocomplete && cm.autocomplete.startCompletion && cm.view.EditorView) {
     list.push(cm.view.EditorView.updateListener.of((update) => {
       if (!enabled || !mine() || !update.docChanged) return;
