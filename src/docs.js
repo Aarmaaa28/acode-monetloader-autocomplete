@@ -1,15 +1,59 @@
-import { CATS, DATA, DOCS, ERRORS, FADATA, FAFONT, el, esc } from "./core.js";
+import { CATS, DATA, DOCS, ERRORS, FADATA, FAFONT, desc, el, esc, lang, pick, setLang, t } from "./core.js";
 import { render, text as plain } from "./markdown.js";
 
 const GROUPS = [
-  { id: "opcode", abbr: "OP", title: "Opcode game", sub: "Pembungkus satu opcode SCM", mods: ["opcode"], intro: "Setiap fungsi membungkus satu opcode SCM dari `cpp/script/opcodes.cpp`. Nomornya ada di kolom Opcode dalam heksadesimal, dan urutan argumennya mengikuti opcode asli, jadi dokumentasi Sanny Builder bisa dipakai dengan nama fungsi yang sama. Argumen bertanda `int` di signature tetap menerima angka desimal biasa." },
-  { id: "sampapi", abbr: "SA", title: "Fungsi SA-MP", sub: "samp*, raknet*, dan konstanta sampfuncs", mods: ["samp", "raknet"], intro: "Fungsi `samp*` didaftarkan langsung dari `cpp/script/luafuncs.cpp` dan `cpp/script/script_manager.cpp`, tanpa SAMPFUNCS, dan `raknet*` membungkus bitstream RakNet. Tidak ada nomor opcode untuk kelompok ini, dan semuanya hanya hidup setelah `isSampAvailable()` bernilai benar." },
-  { id: "imguiapi", abbr: "IM", title: "Antarmuka mimgui", sub: "Anggota modul imgui", mods: ["mimgui"], intro: "Anggota modul `imgui` dari `dist/lib/mimgui/`, dibangun di atas Dear ImGui 1.72. Versi itu belum punya `BeginTable`, `BeginDisabled`, dan `TableSetupColumn`; tata letak dibuat dengan `Columns` atau `SameLine`. Ukuran selalu dikalikan `MONET_DPI_SCALE`." },
-  { id: "libapi", abbr: "LB", title: "Pustaka dist/lib", sub: "Modul dan anggotanya", mods: ["lib", "module"], intro: "Modul yang bisa dimuat dengan `require` dari folder `lib`, dan anggota tiap modul: `requests`, `socket`, `copas`, `ltn12`, `memory`, `encoding`, `inicfg`, `cjson`, dan sisanya. Nama bertitik seperti `socket.http` dipanggil utuh." },
-  { id: "widgetapi", abbr: "WG", title: "Widget dan sentuhan", sub: "Konstanta WIDGET_ dari widgets.lua", mods: ["widget"], intro: "Konstanta `WIDGET_*` dari `dist/lib/widgets.lua` untuk tombol sentuh bawaan game. Dipakai bersama `isWidgetPressed` dan `isWidgetPressedEx`; widget yang tidak sedang tampil selalu mengembalikan nilai salah." },
-  { id: "eventapi", abbr: "EV", title: "Event samp.events", sub: "Hook SAMP.Lua", mods: ["samp.events"], intro: "Field tabel `samp.events` dari `dist/lib/samp/events.lua`. Tiap event menerima argumen sesuai daftar bertipe di bawah. Kembalikan tabel berisi nilai baru untuk mengubah data, atau `false` untuk memblokir paket." },
-  { id: "nativeapi", abbr: "NV", title: "Native dan konstanta", sub: "loader, global, audio, render, lua", mods: ["native", "global", "audio", "render", "loader", "lua", "keyword"], intro: "Fungsi yang didaftarkan loader sendiri: file dan memori, audio, render 2D, konstanta global, direktif skrip, dan fungsi Lua 5.1 yang tersedia di LuaJIT. Nama di sini tidak berasal dari opcode maupun pustaka Lua." },
+  { id: "opcode", abbr: "OP", mods: ["opcode"],
+    title: { en: "Game opcodes", id: "Opcode game" },
+    sub: { en: "One SCM opcode per function", id: "Pembungkus satu opcode SCM" },
+    intro: {
+      en: "Every function wraps one SCM opcode from `cpp/script/opcodes.cpp`. The number is in the Opcode column in hex, and the argument order follows the original opcode, so the Sanny Builder docs work with the same function names. Arguments marked `int` in the signature still take plain decimal numbers.",
+      id: "Setiap fungsi membungkus satu opcode SCM dari `cpp/script/opcodes.cpp`. Nomornya ada di kolom Opcode dalam heksadesimal, dan urutan argumennya mengikuti opcode asli, jadi dokumentasi Sanny Builder bisa dipakai dengan nama fungsi yang sama. Argumen bertanda `int` di signature tetap menerima angka desimal biasa.",
+    } },
+  { id: "sampapi", abbr: "SA", mods: ["samp", "raknet"],
+    title: { en: "SA-MP functions", id: "Fungsi SA-MP" },
+    sub: { en: "samp*, raknet*, and sampfuncs constants", id: "samp*, raknet*, dan konstanta sampfuncs" },
+    intro: {
+      en: "The `samp*` functions are registered straight from `cpp/script/luafuncs.cpp` and `cpp/script/script_manager.cpp`, no SAMPFUNCS involved, and `raknet*` wraps RakNet bitstreams. This group has no opcode numbers, and none of it works until `isSampAvailable()` returns true.",
+      id: "Fungsi `samp*` didaftarkan langsung dari `cpp/script/luafuncs.cpp` dan `cpp/script/script_manager.cpp`, tanpa SAMPFUNCS, dan `raknet*` membungkus bitstream RakNet. Tidak ada nomor opcode untuk kelompok ini, dan semuanya hanya hidup setelah `isSampAvailable()` bernilai benar.",
+    } },
+  { id: "imguiapi", abbr: "IM", mods: ["mimgui"],
+    title: { en: "mimgui interface", id: "Antarmuka mimgui" },
+    sub: { en: "Members of the imgui module", id: "Anggota modul imgui" },
+    intro: {
+      en: "Members of the `imgui` module from `dist/lib/mimgui/`, built on Dear ImGui 1.72. That version has no `BeginTable`, `BeginDisabled`, or `TableSetupColumn` yet; layouts are done with `Columns` or `SameLine`. Sizes are always multiplied by `MONET_DPI_SCALE`.",
+      id: "Anggota modul `imgui` dari `dist/lib/mimgui/`, dibangun di atas Dear ImGui 1.72. Versi itu belum punya `BeginTable`, `BeginDisabled`, dan `TableSetupColumn`; tata letak dibuat dengan `Columns` atau `SameLine`. Ukuran selalu dikalikan `MONET_DPI_SCALE`.",
+    } },
+  { id: "libapi", abbr: "LB", mods: ["lib", "module"],
+    title: { en: "dist/lib libraries", id: "Pustaka dist/lib" },
+    sub: { en: "Modules and their members", id: "Modul dan anggotanya" },
+    intro: {
+      en: "Modules you can load with `require` from the `lib` folder, plus each module's members: `requests`, `socket`, `copas`, `ltn12`, `memory`, `encoding`, `inicfg`, `cjson`, and the rest. Dotted names like `socket.http` are called as one piece.",
+      id: "Modul yang bisa dimuat dengan `require` dari folder `lib`, dan anggota tiap modul: `requests`, `socket`, `copas`, `ltn12`, `memory`, `encoding`, `inicfg`, `cjson`, dan sisanya. Nama bertitik seperti `socket.http` dipanggil utuh.",
+    } },
+  { id: "widgetapi", abbr: "WG", mods: ["widget"],
+    title: { en: "Widgets and touch", id: "Widget dan sentuhan" },
+    sub: { en: "WIDGET_ constants from widgets.lua", id: "Konstanta WIDGET_ dari widgets.lua" },
+    intro: {
+      en: "The `WIDGET_*` constants from `dist/lib/widgets.lua`, for the game's built-in touch buttons. Use them with `isWidgetPressed` and `isWidgetPressedEx`. A widget that isn't on screen always returns false.",
+      id: "Konstanta `WIDGET_*` dari `dist/lib/widgets.lua` untuk tombol sentuh bawaan game. Dipakai bersama `isWidgetPressed` dan `isWidgetPressedEx`; widget yang tidak sedang tampil selalu mengembalikan nilai salah.",
+    } },
+  { id: "eventapi", abbr: "EV", mods: ["samp.events"],
+    title: { en: "samp.events events", id: "Event samp.events" },
+    sub: { en: "SAMP.Lua hooks", id: "Hook SAMP.Lua" },
+    intro: {
+      en: "Fields of the `samp.events` table from `dist/lib/samp/events.lua`. Each event gets arguments matching the typed list below. Return a table with new values to change the data, or `false` to block the packet.",
+      id: "Field tabel `samp.events` dari `dist/lib/samp/events.lua`. Tiap event menerima argumen sesuai daftar bertipe di bawah. Kembalikan tabel berisi nilai baru untuk mengubah data, atau `false` untuk memblokir paket.",
+    } },
+  { id: "nativeapi", abbr: "NV", mods: ["native", "global", "audio", "render", "loader", "lua", "keyword"],
+    title: { en: "Natives and constants", id: "Native dan konstanta" },
+    sub: { en: "loader, globals, audio, rendering, lua", id: "loader, global, audio, render, lua" },
+    intro: {
+      en: "Functions the loader registers itself: files and memory, audio, 2D rendering, global constants, script directives, and the Lua 5.1 functions available in LuaJIT. Names here come from neither opcodes nor Lua libraries.",
+      id: "Fungsi yang didaftarkan loader sendiri: file dan memori, audio, render 2D, konstanta global, direktif skrip, dan fungsi Lua 5.1 yang tersedia di LuaJIT. Nama di sini tidak berasal dari opcode maupun pustaka Lua.",
+    } },
 ];
+
+const gtext = (group, field) => pick(group[field].en, group[field].id);
 
 const count = (group) => DATA.filter((entry) => group.mods.indexOf(entry.m) >= 0).length;
 
@@ -28,71 +72,82 @@ const rows = (list, shape) => list.map((entry) => {
 }).join("\n\n");
 
 function listing(items, title, intro, opcodeOnly) {
-  if (!items.length) return [{ title, md: "Halaman ini kosong di database." }];
+  if (!items.length) return [{ title, md: t("emptyPage") }];
   const sorted = items.slice().sort((left, right) => (left.l < right.l ? -1 : left.l > right.l ? 1 : 0));
-  // backtick dibuang: kolom "Tanda panggil" sudah tampil sebagai kode
+  // backticks are stripped: the signature column already renders as code
   const body = rows(sorted, (entry) => opcodeOnly
-    ? [["Tanda panggil", String(entry.s || entry.l).replace(/`/g, "")], ["Opcode", entry.o || ""],
-       ["Keterangan", cut(String(entry.x || "").split("\n")[0], 170)]]
-    : [["Tanda panggil", String(entry.s || (entry.v !== undefined ? entry.l + " = " + entry.v : entry.l)).replace(/`/g, "")],
+    ? [[t("signature"), String(entry.s || entry.l).replace(/`/g, "")], ["Opcode", entry.o || ""],
+       [t("description"), cut(String(desc(entry) || "").split("\n")[0], 170)]]
+    : [[t("signature"), String(entry.s || (entry.v !== undefined ? entry.l + " = " + entry.v : entry.l)).replace(/`/g, "")],
        ["Opcode", entry.o ? "`" + entry.o + "`" : ""],
-       ["Keterangan", cut(String(entry.x || "").split("\n")[0], 170)],
-       ["File", entry.d ? "`" + entry.d + "`" : ""]]);
-  return [{ title, md: intro }, { title: "Daftar lengkap", md: body, rows: true }];
+       [t("description"), cut(String(desc(entry) || "").split("\n")[0], 170)],
+       [t("file"), entry.d ? "`" + entry.d + "`" : ""]]);
+  return [{ title, md: intro }, { title: t("fullList"), md: body, rows: true }];
 }
 
 function rpcPage() {
   const nums = DATA.filter((entry) => entry.m === "rpcnum").sort((left, right) => left.v - right.v);
   const packets = DATA.filter((entry) => entry.m === "packetnum").sort((left, right) => left.v - right.v);
-  const card = (entry, labels) => "### " + esc(entry.v + " · " + entry.l) + "\n\n" +
+  const card = (entry, labels) => "### " + esc(entry.v + " \u00b7 " + entry.l) + "\n\n" +
     labels.filter(([, value]) => value).map(([label, value]) => "- **" + label + ":** " + value).join("\n");
+  const direction = pick("Direction", "Arah");
+  const args = pick("Arguments", "Argumen");
   const rpc = nums.map((entry) => card(entry, [
-    ["Arah", entry.dir],
-    ["Argumen", entry.p],
-    ["Argumen balasan", entry.p2],
-    ["Event SAMP.Lua", entry.ev ? "`" + entry.ev + "`" : ""],
-    ["Keterangan", entry.x],
+    [direction, pick(entry.dire, entry.dir)],
+    [args, entry.p],
+    [pick("Reply arguments", "Argumen balasan"), entry.p2],
+    [pick("SAMP.Lua event", "Event SAMP.Lua"), entry.ev ? "`" + entry.ev + "`" : ""],
+    [t("description"), desc(entry)],
   ])).join("\n\n");
   const packet = packets.map((entry) => card(entry, [
-    ["Arah", entry.dir],
-    ["Isi paket", entry.p],
-    ["Keterangan", entry.x],
+    [direction, pick(entry.dire, entry.dir)],
+    [pick("Packet contents", "Isi paket"), entry.p],
+    [t("description"), desc(entry)],
   ])).join("\n\n");
+  const intro = pick(
+    "RPC numbers are used by `raknetSendRpc`, `raknetSendRpcEx`, `onReceiveRpc`, and `onSendRpc`. " +
+      "Packet numbers are used by `raknetSendBitStream` and `onReceivePacket`.\n\n" +
+      "Direction is written from the client's point of view: **server to client** for RPCs that change what " +
+      "shows in the game, **client to server** for reports of what the player did, and **both ways** for numbers " +
+      "both sides use. The arguments column lists field types and names in bitstream order. " +
+      "`string8` means one length byte followed by the contents, and `2 bit` / `6 bit` are parts " +
+      "of a byte shared with other fields. The event name is the function in " +
+      "`dist/lib/samp/events.lua` that gets called for that RPC.\n\n" +
+      "`" + nums.length + " RPC numbers` and `" + packets.length + " packet numbers`. Read the argument order " +
+      "exactly as written: a bitstream doesn't store field names, so one wrong type throws off everything after it.",
+    "Nomor RPC dipakai `raknetSendRpc`, `raknetSendRpcEx`, `onReceiveRpc`, dan `onSendRpc`. " +
+      "Nomor paket dipakai `raknetSendBitStream` dan `onReceivePacket`.\n\n" +
+      "Arah ditulis dari sudut pandang klien: **server ke klien** untuk RPC yang mengubah apa yang " +
+      "tampil di game, **klien ke server** untuk laporan tindakan pemain, dan **dua arah** untuk nomor " +
+      "yang dipakai kedua pihak. Kolom argumen berisi tipe dan nama field sesuai urutan bitstream. " +
+      "`string8` berarti satu byte panjang diikuti isinya, sedangkan `2 bit` dan `6 bit` adalah bagian " +
+      "dari satu byte yang dipakai bersama field lain. Nama event menyebut fungsi di " +
+      "`dist/lib/samp/events.lua` yang dipanggil untuk RPC itu.\n\n" +
+      "`" + nums.length + " nomor RPC` dan `" + packets.length + " nomor paket`. Urutan argumen harus " +
+      "dibaca persis seperti tertulis: bitstream tidak menyimpan nama field, jadi satu tipe yang salah " +
+      "membuat sisa isi paket ikut salah dibaca.");
   return [
-    {
-      title: "Cara membaca halaman ini",
-      md: "Nomor RPC dipakai `raknetSendRpc`, `raknetSendRpcEx`, `onReceiveRpc`, dan `onSendRpc`. " +
-        "Nomor paket dipakai `raknetSendBitStream` dan `onReceivePacket`.\n\n" +
-        "Arah ditulis dari sudut pandang klien: **server ke klien** untuk RPC yang mengubah apa yang " +
-        "tampil di game, **klien ke server** untuk laporan tindakan pemain, dan **dua arah** untuk nomor " +
-        "yang dipakai kedua pihak. Kolom argumen berisi tipe dan nama field sesuai urutan bitstream. " +
-        "`string8` berarti satu byte panjang diikuti isinya, sedangkan `2 bit` dan `6 bit` adalah bagian " +
-        "dari satu byte yang dipakai bersama field lain. Nama event menyebut fungsi di " +
-        "`dist/lib/samp/events.lua` yang dipanggil untuk RPC itu.\n\n" +
-        "`" + nums.length + " nomor RPC` dan `" + packets.length + " nomor paket`. Urutan argumen harus " +
-        "dibaca persis seperti tertulis: bitstream tidak menyimpan nama field, jadi satu tipe yang salah " +
-        "membuat sisa isi paket ikut salah dibaca.",
-    },
-    { title: "Nomor RPC", md: rpc, rows: true },
-    { title: "Nomor paket", md: packet, rows: true },
+    { title: pick("How to read this page", "Cara membaca halaman ini"), md: intro },
+    { title: pick("RPC numbers", "Nomor RPC"), md: rpc, rows: true },
+    { title: pick("Packet numbers", "Nomor paket"), md: packet, rows: true },
   ];
 }
 
-// link luar lewat openUrl Acode; kalau tidak ada, link dibiarkan mati
+// external links go through Acode's openUrl; without it, links stay dead
 function openLink(href) {
   try {
     const box = typeof window === "undefined" ? null : window.acode;
     const link = box && typeof box.require === "function" ? box.require("openUrl") : null;
     if (typeof link === "function") link(href);
   } catch (err) {
-    console.warn("Monetloader: openUrl tidak tersedia, link luar dilewati.", err);
+    console.warn("Monetloader: openUrl is not available, external link skipped.", err);
   }
 }
 
 function indexPage(pages) {
   const grid = pages.map((page) =>
-    "- [" + esc(page.title) + "](#" + esc(page.id) + ")" + (page.mods ? " (" + count(page) + " entri)" : "")).join("\n");
-  const quick = [
+    "- [" + esc(page.title) + "](#" + esc(page.id) + ")" + (page.mods ? " (" + t("entries", { n: count(page) }) + ")" : "")).join("\n");
+  const quick = lang() === "id" ? [
     ["Perintah chat", "sampRegisterChatCommand(nama, fn)"],
     ["Dialog", "sampShowDialog(id, judul, isi, tombol1, tombol2, gaya)"],
     ["Menunggu SA-MP", "while not isSampAvailable() do wait(0) end"],
@@ -103,15 +158,40 @@ function indexPage(pages) {
     ["Jendela ImGui", "imgui.OnFrame + Begin/End"],
     ["Baca memori", "readMemory(alamat, ukuran)"],
     ["Unduh file", "requests.get{url, timeout}"],
+  ] : [
+    ["Chat command", "sampRegisterChatCommand(name, fn)"],
+    ["Dialog", "sampShowDialog(id, title, body, button1, button2, style)"],
+    ["Waiting for SA-MP", "while not isSampAvailable() do wait(0) end"],
+    ["Thread", "lua_thread.create(fn)"],
+    ["Send chat", "sampSendChat(text)"],
+    ["Local chat", "sampAddChatMessage(text, color)"],
+    ["Draw a box", "renderDrawBox(x, y, width, height, color)"],
+    ["ImGui window", "imgui.OnFrame + Begin/End"],
+    ["Read memory", "readMemory(address, size)"],
+    ["Download a file", "requests.get{url, timeout}"],
   ];
   const stats = (mod) => DATA.filter((entry) => entry.m === mod).length;
   return [
-    { title: "Isi dokumentasi", md: "Tiap tab isinya daftar API satu kelompok. Panduan ada di tab berikutnya. Kotak pencarian di atas nyari ke semua halaman, bukan cuma tab yang lagi kebuka.\n\n" + grid },
-    { title: "Cari cepat", md: "Pemanggilan yang paling sering dicari, semua nama fungsinya ada di data.\n\n" + quick.map(([need, call]) => "- **" + need + ":** `" + call + "`").join("\n") },
     {
-      title: "Angka basis data",
-      md: "`" + DATA.length + " entri`, `" + stats("opcode") + " opcode`, `" + stats("samp.events") + " event samp.events`, `" +
-        stats("rpc") + " RPC`.\n\nDiambil dari source MonetLoaderOSS 3.8.0 (GPL-3.0).",
+      title: pick("What's in the docs", "Isi dokumentasi"),
+      md: pick(
+        "Each tab is the API list for one group. The guides are in the next tab. The search box at the top searches every page, not just the open tab.\n\n",
+        "Tiap tab isinya daftar API satu kelompok. Panduan ada di tab berikutnya. Kotak pencarian di atas nyari ke semua halaman, bukan cuma tab yang lagi kebuka.\n\n") + grid,
+    },
+    {
+      title: pick("Quick lookup", "Cari cepat"),
+      md: pick(
+        "The calls people look up most. Every function name here is in the data.\n\n",
+        "Pemanggilan yang paling sering dicari, semua nama fungsinya ada di data.\n\n") +
+        quick.map(([need, call]) => "- **" + need + ":** `" + call + "`").join("\n"),
+    },
+    {
+      title: pick("Database numbers", "Angka basis data"),
+      md: pick(
+        "`" + DATA.length + " entries`, `" + stats("opcode") + " opcodes`, `" + stats("samp.events") + " samp.events events`, `" +
+          (stats("rpcnum") + stats("packetnum")) + " RPC and packet numbers`.\n\nTaken from the MonetLoaderOSS 3.8.0 source (GPL-3.0).",
+        "`" + DATA.length + " entri`, `" + stats("opcode") + " opcode`, `" + stats("samp.events") + " event samp.events`, `" +
+          (stats("rpcnum") + stats("packetnum")) + " nomor RPC dan paket`.\n\nDiambil dari source MonetLoaderOSS 3.8.0 (GPL-3.0)."),
     },
   ];
 }
@@ -136,29 +216,45 @@ function faEntries() {
   return {
     solid: FADATA.solid.map(([name, code]) => ({
       name, code, style: "solid", pair: pro.has(name) ? pro.get(name) : null,
-      note: onlySolid.has(name) ? "hanya solid" : "",
+      note: onlySolid.has(name) ? t("solidOnly") : "",
     })),
     regular: FADATA.pro.map(([name, code]) => {
       const alt = solid.get(name);
-      return { name, code, style: "regular", pair: null, note: alt === undefined ? "" : alt === code ? "sama di solid" : "solid 0x" + alt.toString(16).toUpperCase() };
+      return { name, code, style: "regular", pair: null, note: alt === undefined ? "" : alt === code ? t("sameInSolid") : "solid 0x" + alt.toString(16).toUpperCase() };
     }),
   };
 }
 
 function faIntro(entries) {
-  if (!FADATA || !entries) return "Data ikon belum ada di `src/data/fa_font.json`.";
+  if (!FADATA || !entries) return pick(
+    "Icon data isn't in `src/data/fa_font.json` yet.",
+    "Data ikon belum ada di `src/data/fa_font.json`.");
   const kilobytes = (part) => (FAFONT && FAFONT[part] ? Math.round((FAFONT[part].length * 3) / 4 / 1024) : 0);
+  if (lang() === "id") {
+    return [
+      entries.regular.length + " nama di `fAwesome6.lua` (gaya regular) dan " + entries.solid.length +
+        " nama di `fAwesome6_solid.lua` (gaya solid). Glif di bawah diambil dari font base85 di dalam kedua file itu, " +
+        "lalu disubset ke kode yang dipakai: " + kilobytes("solid") + " KB untuk solid dan " + kilobytes("regular") +
+        " KB untuk regular setelah dikemas woff2. Font hanya dimuat saat tab ini dibuka.",
+      "Angka kecil di bawah glif adalah kode U+ dari file asalnya. Nama yang memakai kode berbeda di kedua file diberi " +
+        "keterangan kode pasangannya, dan ikon Pro yang belum pernah dirilis Font Awesome Free tetap digambar dengan gaya " +
+        "regular karena bentuk solidnya tidak ada.",
+      "Kotak pencarian mencari nama dan kode di seluruh " + (entries.solid.length + entries.regular.length) +
+        " ikon, bukan cuma yang sedang tampil. Tiap petak itu tombol: sekali ketuk langsung menyalin `fa(\"NAMA\")`. " +
+        "Blok kode di halaman lain punya tombol Salin sendiri, dan semua teks di panel ini bisa diseleksi.",
+    ].join("\n\n");
+  }
   return [
-    entries.regular.length + " nama di `fAwesome6.lua` (gaya regular) dan " + entries.solid.length +
-      " nama di `fAwesome6_solid.lua` (gaya solid). Glif di bawah diambil dari font base85 di dalam kedua file itu, " +
-      "lalu disubset ke kode yang dipakai: " + kilobytes("solid") + " KB untuk solid dan " + kilobytes("regular") +
-      " KB untuk regular setelah dikemas woff2. Font hanya dimuat saat tab ini dibuka.",
-    "Angka kecil di bawah glif adalah kode U+ dari file asalnya. Nama yang memakai kode berbeda di kedua file diberi " +
-      "keterangan kode pasangannya, dan ikon Pro yang belum pernah dirilis Font Awesome Free tetap digambar dengan gaya " +
-      "regular karena bentuk solidnya tidak ada.",
-    "Kotak pencarian mencari nama dan kode di seluruh " + (entries.solid.length + entries.regular.length) +
-      " ikon, bukan cuma yang sedang tampil. Tiap petak itu tombol: sekali ketuk langsung menyalin `fa(\"NAMA\")`. " +
-      "Blok kode di halaman lain punya tombol Salin sendiri, dan semua teks di panel ini bisa diseleksi.",
+    entries.regular.length + " names in `fAwesome6.lua` (regular) and " + entries.solid.length +
+      " names in `fAwesome6_solid.lua` (solid). The glyphs below come from the base85 fonts inside those two files, " +
+      "subset down to the codes in use: " + kilobytes("solid") + " KB for solid and " + kilobytes("regular") +
+      " KB for regular once packed as woff2. The font only loads when you open this tab.",
+    "The small number under a glyph is its U+ code from the source file. Names that use different codes in the two files " +
+      "show the matching code, and Pro icons that Font Awesome Free never released are still drawn in regular " +
+      "because there's no solid shape for them.",
+    "The search box searches names and codes across all " + (entries.solid.length + entries.regular.length) +
+      " icons, not just the ones on screen. Every tile is a button: one tap copies `fa(\"NAME\")`. " +
+      "Code blocks on other pages have their own Copy button, and all the text in this panel can be selected.",
   ].join("\n\n");
 }
 
@@ -178,13 +274,13 @@ function rowCard(part) {
       const field = /^-\s+\*\*([^*]+):\*\*\s*([\s\S]*)$/.exec(line.trim());
       if (field) {
         const para = el("p");
-        // label sudah esc(), isinya HTML dari renderer sendiri
+        // the label is already esc()'d, the body is HTML from our own renderer
         para.innerHTML = "<strong>" + esc(field[1]) + ":</strong> " + render(field[2]).replace(/^<p>|<\/p>$/g, "");
         box.appendChild(para);
         continue;
       }
       const para = el("p");
-      para.innerHTML = render(line.trim()).replace(/^<p>|<\/p>$/g, ""); // isi panduan dari db.json, sudah lewat renderer
+      para.innerHTML = render(line.trim()).replace(/^<p>|<\/p>$/g, ""); // guide content from db.json, already through the renderer
       box.appendChild(para);
     }
   }
@@ -227,8 +323,8 @@ function copyText(text) {
     try {
       field.setSelectionRange(0, text.length);
     } catch (err) {
-      // sebagian WebView menolak setSelectionRange; select() sudah memilih semua
-      console.warn("Monetloader: setSelectionRange ditolak.", err);
+      // some WebViews refuse setSelectionRange; select() already selected everything
+      console.warn("Monetloader: setSelectionRange was refused.", err);
     }
     let done = false;
     try {
@@ -250,7 +346,7 @@ function copyText(text) {
 function copied(root, message, done) {
   const toast = root.querySelector(".toast");
   const live = root.querySelector(".sr");
-  const line = done ? message + " tersalin" : "Gagal menyalin. Pilih teksnya lalu salin manual.";
+  const line = done ? t("copied", { what: message }) : t("copyFailed");
   if (toast) {
     toast.textContent = line;
     toast.classList.toggle("on", !done);
@@ -262,10 +358,10 @@ function codeCopy(pre) {
   if (pre.parentNode && pre.parentNode.classList && pre.parentNode.classList.contains("code")) return;
   const wrap = el("div", "code");
   const top = el("div", "cph");
-  top.appendChild(el("span", null, "kode"));
-  const button = el("button", "copy-button", "Salin");
+  top.appendChild(el("span", null, t("code")));
+  const button = el("button", "copy-button", t("copy"));
   button.type = "button";
-  button.setAttribute("aria-label", "Salin contoh kode");
+  button.setAttribute("aria-label", t("copyCode"));
   top.appendChild(button);
   pre.parentNode.insertBefore(wrap, pre);
   wrap.append(top, pre);
@@ -274,7 +370,7 @@ function codeCopy(pre) {
 function cards(part) {
   if (part.rows) return rowCard(part);
   const holder = el("div");
-  if (part.md) holder.innerHTML = render(part.md); // konten dari db.json, bukan masukan pengguna
+  if (part.md) holder.innerHTML = render(part.md); // content from db.json, not user input
   for (const table of holder.querySelectorAll("table")) {
     if (table.parentNode.classList && table.parentNode.classList.contains("scroll")) continue;
     const wrap = el("div", "scroll");
@@ -307,7 +403,7 @@ function faCard(entry) {
   box.type = "button";
   box.dataset.copy = call;
   box.title = call;
-  box.setAttribute("aria-label", "Salin " + call);
+  box.setAttribute("aria-label", t("copyCall", { call }));
   const glyph = el("span", "fg", String.fromCodePoint(entry.code));
   glyph.style.fontFamily = "monet-fa-" + entry.style;
   glyph.setAttribute("aria-hidden", "true");
@@ -332,13 +428,13 @@ function faGrid(entries, needle, shown) {
     ? entries.filter((entry) => entry.name.toLowerCase().includes(needle) || hex(entry.code).toLowerCase().includes(needle))
     : entries;
   const holder = el("div", "icons");
-  holder.setAttribute("aria-label", "Daftar ikon, ketuk untuk menyalin pemanggilannya");
+  holder.setAttribute("aria-label", t("iconList"));
   const slice = list.slice(0, shown);
   for (const entry of slice) holder.appendChild(faCard(entry));
   if (list.length > slice.length) {
     const more = el("button", "more");
     more.type = "button";
-    more.textContent = "Muat " + Math.min(ICON_PAGE, list.length - slice.length) + " ikon lagi (" + slice.length + "/" + list.length + ")";
+    more.textContent = t("loadMoreIcons", { n: Math.min(ICON_PAGE, list.length - slice.length), shown: slice.length, total: list.length });
     holder.appendChild(more);
   }
   holder.dataset.hits = String(list.length);
@@ -377,7 +473,7 @@ function pacedRows(box, size = PAGE_SIZE) {
         else delete node.dataset.paced;
       }
     });
-    more.textContent = "Muat " + Math.min(size, rows_.length - shown) + " entri lagi (" + shown + "/" + rows_.length + ")";
+    more.textContent = t("loadMoreEntries", { n: Math.min(size, rows_.length - shown), shown, total: rows_.length });
     more.hidden = shown >= rows_.length;
   };
   more.addEventListener("click", () => {
@@ -406,8 +502,8 @@ function outline(markdown) {
     return { text: label, id: slug(label) };
   });
   const nav = el("nav", "toc");
-  nav.setAttribute("aria-label", "Daftar isi halaman");
-  nav.appendChild(el("p", "toc-h", "Di halaman ini"));
+  nav.setAttribute("aria-label", t("tocLabel"));
+  nav.appendChild(el("p", "toc-h", t("onThisPage")));
   const ul = el("ul");
   for (const node of list) {
     const li = el("li");
@@ -428,28 +524,34 @@ function opcodeCats() {
   return Array.from(tally.entries())
     .filter(([key]) => CATS[key])
     .sort((left, right) => right[1] - left[1])
-    .map(([key, n]) => ({ key, n, name: CATS[key].n, abbr: CATS[key].abbr }));
+    .map(([key, n]) => ({ key, n, name: pick(CATS[key].nEn, CATS[key].n), abbr: CATS[key].abbr }));
 }
 
 function errorPage() {
-  const rows_ = ERRORS.map(([needle, name, cause, steps, code]) =>
-    "### " + esc(name) + "\n\n- **Pesan di log:** " + esc(needle) + "\n- **Sebab:** " + esc(cause) + "\n" +
-    "- **Perbaikan:** " + steps.map((s) => esc(s)).join(" ") +
-    (code ? "\n- **Contoh:**\n\n```lua\n" + code + "\n```" : "")).join("\n\n");
+  const rows_ = ERRORS.map((error) => {
+    const text = lang() === "id" ? error.id : error.en;
+    return "### " + esc(text.name) + "\n\n- **" + pick("Log message", "Pesan di log") + ":** " + esc(error.log) +
+      "\n- **" + pick("Cause", "Sebab") + ":** " + esc(text.cause) + "\n" +
+      "- **" + pick("Fix", "Perbaikan") + ":** " + text.steps.map((step) => esc(step)).join(" ") +
+      (error.code ? "\n- **" + pick("Example", "Contoh") + ":**\n\n```lua\n" + error.code + "\n```" : "");
+  }).join("\n\n");
   return [
     {
-      title: "Galat yang sering muncul",
-      md: "Pesan di bawah ditulis apa adanya seperti di `moonloader.log`, jadi bisa dicari dengan kotak pencarian. " +
-        "Urutannya dari yang paling sering: sebagian besar skrip yang mati berhenti di empat pesan pertama.",
+      title: pick("Common errors", "Galat yang sering muncul"),
+      md: pick(
+        "The messages below are written exactly as they appear in `moonloader.log`, so the search box can find them. " +
+          "They're ordered by how often they show up: most dead scripts stop at one of the first four.",
+        "Pesan di bawah ditulis apa adanya seperti di `moonloader.log`, jadi bisa dicari dengan kotak pencarian. " +
+          "Urutannya dari yang paling sering: sebagian besar skrip yang mati berhenti di empat pesan pertama."),
     },
-    { title: "Daftar galat", md: rows_, rows: true },
+    { title: pick("Error list", "Daftar galat"), md: rows_, rows: true },
   ];
 }
 
 const START_KEY = "monet-start-done";
 
 function startPage() {
-  const steps = [
+  const steps = lang() === "id" ? [
     ["Siapkan game", "Pasang GTA SA-MP, MonetLoader, lalu klien SA-MP-nya di Android. Skrip ditaruh di folder `monetloader` pada penyimpanan bersama."],
     ["Tulis kerangka", "File `.lua` baru: direktif nama, `require`, lalu `main`. Tanpa `main` skrip tetap hidup hanya bila punya event."],
     ["Tunggu SA-MP", "`while not isSampAvailable() do wait(100) end` sebelum memakai fungsi `samp*`."],
@@ -457,17 +559,25 @@ function startPage() {
     ["Beri kabar", "`sampAddChatMessage` untuk pesan di chat, `printStringNow` untuk teks singkat di layar."],
     ["Uji di game", "Masuk server, ketik perintahnya, lihat `moonloader.log` bila tidak ada reaksi."],
     ["Rawat", "Pisahkan pekerjaan berjeda ke `lua_thread.create`, dan simpan pengaturan dengan `inicfg`."],
+  ] : [
+    ["Set up the game", "Install GTA SA-MP, MonetLoader, and the SA-MP client on Android. Scripts go in the `monetloader` folder on shared storage."],
+    ["Write the skeleton", "A new `.lua` file: the name directive, `require`, then `main`. Without `main`, a script only stays alive if it has events."],
+    ["Wait for SA-MP", "`while not isSampAvailable() do wait(100) end` before using any `samp*` functions."],
+    ["Add a command", "`sampRegisterChatCommand('work', fn)` registers a chat command; its argument comes in as the second text value."],
+    ["Say something", "`sampAddChatMessage` for chat messages, `printStringNow` for short text on screen."],
+    ["Test in game", "Join a server, type the command, and check `moonloader.log` if nothing happens."],
+    ["Keep it tidy", "Move delayed work into `lua_thread.create`, and save settings with `inicfg`."],
   ];
   const done = () => {
     try {
       return JSON.parse(localStorage.getItem(START_KEY) || "[]");
     } catch (err) {
-      console.warn("Monetloader: progres mulai rusak, dianggap kosong.", err);
+      console.warn("Monetloader: start progress is corrupt, treating it as empty.", err);
       return [];
     }
   };
   const card = el("section", "start");
-  card.appendChild(el("h3", "", "Tujuh langkah"));
+  card.appendChild(el("h3", "", pick("Seven steps", "Tujuh langkah")));
   const list = el("ol", "steps");
   const state = done();
   steps.forEach(([title, text], i) => {
@@ -485,8 +595,8 @@ function startPage() {
       try {
         localStorage.setItem(START_KEY, JSON.stringify(now));
       } catch (err) {
-        // penyimpanan bisa ditolak, centang tetap jalan untuk sesi ini
-        console.warn("Monetloader: progres mulai tidak tersimpan.", err);
+        // storage can be refused; the tick still works for this session
+        console.warn("Monetloader: start progress was not saved.", err);
       }
     });
     const head = el("p", "step-h");
@@ -495,7 +605,9 @@ function startPage() {
     list.appendChild(item);
   });
   card.appendChild(list);
-  const intro = cards({ md: "Urutan ini mengikuti cara skrip dijalankan di Android: satu file, `main` sebagai titik masuk, dan SA-MP yang belum tentu siap saat skrip dimuat. Setiap langkah bisa ditandai selesai; tandanya disimpan di browser, bukan di file skrip." });
+  const intro = cards({ md: pick(
+    "This order follows how scripts run on Android: one file, `main` as the entry point, and SA-MP not necessarily ready when the script loads. You can mark each step done; the marks are saved in the browser, not in the script file.",
+    "Urutan ini mengikuti cara skrip dijalankan di Android: satu file, `main` sebagai titik masuk, dan SA-MP yang belum tentu siap saat skrip dimuat. Setiap langkah bisa ditandai selesai; tandanya disimpan di browser, bukan di file skrip.") });
   return intro.concat([card]);
 }
 
@@ -505,17 +617,24 @@ let subs = new Map();
 function pageList() {
   if (pages) return pages;
   const api = GROUPS.map((group) => ({
-    id: group.id, abbr: group.abbr, title: group.title,
-    sub: count(group) + " entri", mods: group.mods,
-    build: () => listing(DATA.filter((entry) => group.mods.indexOf(entry.m) >= 0), group.title).flatMap(cards),
+    id: group.id, abbr: group.abbr, title: gtext(group, "title"),
+    sub: gtext(group, "sub") + " \u00b7 " + t("entries", { n: count(group) }), mods: group.mods,
+    build: () => listing(
+      DATA.filter((entry) => group.mods.indexOf(entry.m) >= 0),
+      gtext(group, "title"), gtext(group, "intro")).flatMap(cards),
   }));
   const opcodePage = api.find((page) => page.id === "opcode");
   opcodePage.parent = "opcode";
-  const docs = DOCS.map((entry) => ({
-    id: entry[0], abbr: abbr(entry[1]), title: entry[1], md: entry[2], group: entry[3] || "Dasar",
-    parent: "panduan",
-    build: () => cards({ title: entry[1], md: entry[2] }),
-  }));
+  const docs = DOCS.map((entry) => {
+    const title = pick(entry.titleEn, entry.title);
+    const md = pick(entry.mdEn, entry.md);
+    return {
+      id: entry.id, abbr: abbr(title), title, md,
+      group: pick(entry.groupEn, entry.group) || pick("Basics", "Dasar"),
+      parent: "panduan",
+      build: () => cards({ title, md }),
+    };
+  });
   const docGroups = [];
   for (const page of docs) {
     let group = docGroups.find((item) => item.name === page.group);
@@ -523,12 +642,15 @@ function pageList() {
     group.pages.push(page);
   }
   const cats = opcodeCats().map((cat) => ({
-    id: "op-" + cat.key, abbr: cat.abbr, title: cat.name, sub: cat.n + " opcode",
+    id: "op-" + cat.key, abbr: cat.abbr, title: cat.name, sub: cat.n + " opcodes",
     parent: "opcode",
     build: () => {
       const items = DATA.filter((entry) => entry.m === "opcode" && entry.c === cat.key);
-      return listing(items, cat.name, items.length + " opcode yang bekerja pada objek " + cat.key +
-        " menurut Sanny Builder Library. Nomor opcode dan urutan argumennya sama dengan yang tertulis di sana.", true).flatMap(cards);
+      return listing(items, cat.name, pick(
+        items.length + " opcodes that work on " + cat.key +
+          " objects, per the Sanny Builder Library. The opcode numbers and argument order match what's written there.",
+        items.length + " opcode yang bekerja pada objek " + cat.key +
+          " menurut Sanny Builder Library. Nomor opcode dan urutan argumennya sama dengan yang tertulis di sana."), true).flatMap(cards);
     },
   }));
   subs = new Map([
@@ -536,19 +658,19 @@ function pageList() {
     ["panduan", { kind: "groups", groups: docGroups }],
   ]);
   pages = [{
-    id: "indeks", abbr: "IX", title: "Indeks dokumentasi", sub: DATA.length + " entri",
+    id: "indeks", abbr: "IX", title: pick("Documentation index", "Indeks dokumentasi"), sub: t("entries", { n: DATA.length }),
     build: () => indexPage(api).flatMap(cards),
   }, {
-    id: "brangkas", abbr: "MU", title: "Mulai dari nol", sub: "Tujuh langkah",
+    id: "brangkas", abbr: "MU", title: pick("Starting from scratch", "Mulai dari nol"), sub: pick("Seven steps", "Tujuh langkah"),
     build: () => startPage(),
   }, {
-    id: "galat", abbr: "GA", title: "Galat dan penyebabnya", sub: ERRORS.length + " pesan",
+    id: "galat", abbr: "GA", title: pick("Errors and what causes them", "Galat dan penyebabnya"), sub: t("messages", { n: ERRORS.length }),
     build: () => errorPage().flatMap(cards),
   }];
 
   return pages.concat(api, [
-    { id: "panduan", abbr: "PD", title: "Panduan", sub: docs.length + " halaman", guide: docs[0] },
-    { id: "rpcapi", abbr: "RP", title: "Event jaringan dan RPC", build: () => rpcPage().flatMap(cards) },
+    { id: "panduan", abbr: "PD", title: t("guides"), sub: t("pages", { n: docs.length }), guide: docs[0] },
+    { id: "rpcapi", abbr: "RP", title: pick("Network events and RPC", "Event jaringan dan RPC"), build: () => rpcPage().flatMap(cards) },
     {
       id: "fa", abbr: "FA", title: "Font Awesome",
       sub: FADATA ? FADATA.pro.length + " regular, " + FADATA.solid.length + " solid" : "",
@@ -557,8 +679,8 @@ function pageList() {
         const out = cards({ md: faIntro(list) });
         if (!list) return out;
         return out.concat([
-          faSection("Solid dari fAwesome6_solid.lua (" + list.solid.length + ")", "solid", list.solid),
-          faSection("Regular dari fAwesome6.lua (" + list.regular.length + ")", "regular", list.regular),
+          faSection(pick("Solid from fAwesome6_solid.lua (", "Solid dari fAwesome6_solid.lua (") + list.solid.length + ")", "solid", list.solid),
+          faSection(pick("Regular from fAwesome6.lua (", "Regular dari fAwesome6.lua (") + list.regular.length + ")", "regular", list.regular),
         ]);
       },
     },
@@ -568,10 +690,20 @@ function pageList() {
 const cache = new Map();
 const content = (entry) => {
   const real = entry.guide || entry;
-  let list = cache.get(real.id);
-  if (!list) cache.set(real.id, (list = real.build()));
+  const key = lang() + ":" + real.id;
+  let list = cache.get(key);
+  if (!list) cache.set(key, (list = real.build()));
   return list;
 };
+
+// Page titles and intros are baked in when the list is built, so a language
+// switch drops the list and the cached cards.
+export function resetPanel() {
+  pages = null;
+  subs = new Map();
+  cache.clear();
+  faSources = null;
+}
 
 const allOf = (group) => {
   const spec = subs.get(group);
@@ -591,7 +723,7 @@ const allPages = (pages) => {
   return out;
 };
 
-export function mountPanel() {
+export function mountPanel(onLang) {
   const root = el("div");
   root.id = "monet";
 
@@ -600,14 +732,14 @@ export function mountPanel() {
   const find = el("div", "find");
   const box = el("input");
   box.type = "search";
-  box.placeholder = "Cari kartu dan baris di halaman ini";
-  box.setAttribute("aria-label", "Cari dokumentasi");
+  box.placeholder = t("searchPlaceholder");
+  box.setAttribute("aria-label", t("searchLabel"));
   const tally = el("span", "count");
   find.append(box, tally);
 
   const head = el("div", "head");
   const body = el("div", "body");
-  const empty = el("p", "empty", "Tidak ada kartu yang cocok. Hapus kata di kotak pencarian atau tekan Semua.");
+  const empty = el("p", "empty", t("noMatch"));
   empty.hidden = true;
   const toast = el("div", "toast");
   toast.setAttribute("role", "status");
@@ -617,9 +749,27 @@ export function mountPanel() {
   live.setAttribute("aria-live", "polite");
   root.append(bar, find, head, body, toast, live);
   const fromSource = DATA.filter((entry) => entry.m !== "rpcnum" && entry.m !== "packetnum").length;
-  root.appendChild(el("p", "credit",
-    DATA.length + " entri (" + fromSource + " dari source MonetLoaderOSS 3.8.0, " +
-    (DATA.length - fromSource) + " nomor RPC dan paket). Ikon Font Awesome 6 Free (OFL 1.1). Glif diambil dari fAwesome6.lua."));
+  root.appendChild(el("p", "credit", t("credit", {
+    total: DATA.length, fromSource, rpc: DATA.length - fromSource,
+  })));
+
+  // English first, Indonesian second.
+  const langBar = el("div", "lang");
+  langBar.setAttribute("role", "group");
+  langBar.setAttribute("aria-label", "Language / Bahasa");
+  for (const [code, label] of [["en", "EN"], ["id", "ID"]]) {
+    const button = el("button", lang() === code ? "on" : "", label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", lang() === code ? "true" : "false");
+    button.addEventListener("click", () => {
+      if (lang() === code) return;
+      setLang(code);
+      resetPanel();
+      if (typeof onLang === "function") onLang(code);
+    });
+    langBar.appendChild(button);
+  }
+  find.appendChild(langBar);
 
   const list = pageList();
 
@@ -669,10 +819,10 @@ export function mountPanel() {
       group.hidden = needle ? !Array.from(group.querySelectorAll("section")).some((card) => !card.hidden) : false;
     }
     const total = body.querySelectorAll("section").length;
-    const extra = icons ? icons + " ikon" : shownRows ? shownRows + " baris" : "";
+    const extra = icons ? t("icons", { n: icons }) : shownRows ? t("rows", { n: shownRows }) : "";
     tally.textContent = !total ? "" : needle
-      ? shownCards + "/" + total + " kartu" + (extra ? ", " + extra : "")
-      : shownCards + "/" + total + " kartu";
+      ? t("cards", { shown: shownCards, total }) + (extra ? ", " + extra : "")
+      : t("cards", { shown: shownCards, total });
     empty.hidden = shownCards > 0 || !total;
   };
 
@@ -735,8 +885,8 @@ export function mountPanel() {
       const heads = spec.groups.map((group) => ({
         id: "__g-" + group.name, title: group.name, pages: group.pages,
       }));
-      rowOf("Kelompok", heads, "__g-" + at.name);
-      rowOf("Halaman", at.pages, active.id);
+      rowOf(t("group"), heads, "__g-" + at.name);
+      rowOf(t("page"), at.pages, active.id);
     }
     const on = subbar.querySelector("button.on");
     if (on && typeof on.scrollIntoView === "function") on.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -745,7 +895,7 @@ export function mountPanel() {
   const title = (text, sub) => {
     head.innerHTML = "";
     const crumb = el("p", "crumb");
-    crumb.appendChild(document.createTextNode("Dokumentasi"));
+    crumb.appendChild(document.createTextNode(t("docs")));
     crumb.appendChild(el("span", "sep", "/"));
     crumb.appendChild(document.createTextNode(text));
     const heading = el("h2", "", text);
@@ -766,7 +916,7 @@ export function mountPanel() {
     const parts = content(entry);
     body.innerHTML = "";
     for (const node of parts) body.appendChild(node);
-    if (!parts.length) body.appendChild(el("p", "empty", "Halaman ini belum ada isinya."));
+    if (!parts.length) body.appendChild(el("p", "empty", t("emptyHere")));
     body.appendChild(empty);
     title(entry.title, entry.sub);
     select(entry.id);
@@ -806,7 +956,7 @@ export function mountPanel() {
       slots.push({ slot, entry });
     }
     body.appendChild(empty);
-    title("Semua bagian");
+    title(t("allSections"));
     select("*");
     let at = 0;
     const fill = () => {
@@ -823,7 +973,7 @@ export function mountPanel() {
     fill();
   };
 
-  tab({ id: "*", title: "Semua bagian", abbr: "ALL" }, "Semua", showAll);
+  tab({ id: "*", title: t("allSections"), abbr: "ALL" }, t("all"), showAll);
 
   for (const entry of list) tab(entry);
 
@@ -831,7 +981,7 @@ export function mountPanel() {
     try {
       localStorage.setItem("monet-tab", swipeTab || "*");
     } catch (err) {
-      console.warn("Monetloader: tab terakhir tidak tersimpan.", err);
+      console.warn("Monetloader: last tab was not saved.", err);
     }
   };
 
@@ -841,9 +991,9 @@ export function mountPanel() {
     remember();
   };
 
-  // urutan geser ikut bilah tab; tab bersub-tab dibuka di halaman terakhir
+  // swipe order follows the tab bar; sub-tabbed tabs open on their last page
   const swipes = () => {
-    const order = [{ id: "*", title: "Semua bagian", abbr: "ALL" }];
+    const order = [{ id: "*", title: t("allSections"), abbr: "ALL" }];
     for (const button of bar.querySelectorAll("button")) {
       if (button.dataset.id === "*") continue;
       order.push(pageOf(button.dataset.id) || { id: button.dataset.id, title: button.title, abbr: "" });
@@ -939,7 +1089,7 @@ export function mountPanel() {
         const code = tile.querySelector(".ic-code");
         if (code) {
           if (!code.dataset.text) code.dataset.text = code.textContent;
-          code.textContent = "tersalin";
+          code.textContent = pick("copied", "tersalin");
         }
         tile.classList.add("on");
         clearTimeout(tile.timer);
@@ -955,7 +1105,7 @@ export function mountPanel() {
       const wrap = cp.closest(".code") || cp.parentNode;
       const pre = wrap.querySelector("pre") || wrap;
       const code = pre.querySelector("code");
-      copyText(((code || pre).textContent || "").replace(/\n+$/, "")).then((ok) => copied(root, "Contoh kode", ok));
+      copyText(((code || pre).textContent || "").replace(/\n+$/, "")).then((ok) => copied(root, t("codeExample"), ok));
     }
   });
   box.addEventListener("input", () => filter(box.value));
@@ -980,7 +1130,7 @@ export function mountPanel() {
       restored = true;
     }
   } catch (err) {
-    console.warn("Monetloader: tab terakhir tidak bisa dibaca.", err);
+    console.warn("Monetloader: last tab could not be read.", err);
   }
 
   if (!restored) show(list[0]);

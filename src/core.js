@@ -3,14 +3,20 @@ import rpc from "./data/rpc.json";
 import fa from "./data/fa.json";
 import faFont from "./data/fa_font.json";
 import { text as plain } from "./markdown.js";
+import { lang, pick, setLang, state, t } from "./i18n.js";
+
+export { lang, pick, setLang, t };
+// English description first, Indonesian as the fallback (and the other way
+// round in Indonesian mode).
+export const desc = (e) => pick(e.xe, e.x);
 
 export const DATA = db.items.concat(rpc.items);
 export const FADATA = fa;
 export const FAFONT = faFont || null;
-export const DOCS = (db.docs || []).map((d) => [d.id, d.title, d.md, d.group || ""]);
+export const DOCS = db.docs || [];
 export const CATS = db.cats || {};
 export const ERRORS = db.errors || [];
-export const cfg = { enabled: true, minChars: 2, maxShown: 60, cm: null };
+export const cfg = { enabled: true, minChars: 2, maxShown: 60, cm: null, get lang() { return state.lang; } };
 
 const RANK = new Map(
   ("main wait isSampAvailable sampRegisterChatCommand sampAddChatMessage sampSendChat " +
@@ -169,7 +175,7 @@ export function complete(text, pos, explicit) {
           label: member,
           detail: String(value),
           type: "enum",
-          note: member + " = " + value + ", anggota `" + enumGroup.l + "`. " + (enumGroup.x || ""),
+          note: member + " = " + value + ", " + t("memberOf") + " `" + enumGroup.l + "`. " + desc(enumGroup),
         });
       }
     } else if (module === "mimgui") {
@@ -194,7 +200,7 @@ export function complete(text, pos, explicit) {
           label: key,
           detail: "field " + ctx.root,
           type: "property",
-          note: "`" + ctx.root + "." + key + "`, kunci tabel `" + ctx.root + "` di file ini.",
+          note: t("tableKey", { root: ctx.root, key }),
         });
       }
     }
@@ -253,14 +259,14 @@ export function describe(e) {
   try {
     hl = window.acode && window.acode.require ? window.acode.require("codeHighlight") : null;
   } catch {
-    // tanpa codeHighlight, signature tampil tanpa warna
+    // without codeHighlight the signature shows uncoloured
     hl = null;
   }
   code.className = hl && hl.HIGHLIGHT_CLASS ? hl.HIGHLIGHT_CLASS : "cm-highlighted";
   code.textContent = text;
   if (hl && typeof hl.highlightCodeBlock === "function") {
 
-    // hasil Acode sendiri (string atau Promise), bukan teks bebas
+    // Acode's own output (string or Promise), not free text
     const out = hl.highlightCodeBlock(text, "lua");
     if (out && typeof out.then === "function") out.then((html) => { code.innerHTML = html; }, () => {});
     else if (out) code.innerHTML = out;
@@ -268,8 +274,9 @@ export function describe(e) {
   pre.appendChild(code);
   holder.appendChild(pre);
   box.appendChild(holder);
-  if (e.x) box.appendChild(el("div", "monet-note", plain(e.x)));
-  if (e.out) box.appendChild(el("div", "monet-kv", "hasil: " + e.out.join(", ")));
+  const note = desc(e);
+  if (note) box.appendChild(el("div", "monet-note", plain(note)));
+  if (e.out) box.appendChild(el("div", "monet-kv", t("returns") + e.out.join(", ")));
   if (e.o) box.appendChild(el("div", "monet-kv", "opcode " + e.o));
   box.appendChild(el("div", "monet-src", e.d + " · " + e.l));
   return box;
@@ -284,8 +291,8 @@ export function decorate(options) {
       const body = o.snippet.replace(/\$\{[^}]*\}/g, "${}");
       const snip = cfg.cm && cfg.cm.autocomplete && cfg.cm.autocomplete.snippetCompletion;
       const item = snip
-        ? snip(body, { label: o.label, detail: "kerangka", type: "text" })
-        : { label: o.label, detail: "kerangka", type: "text", apply: body.replace(/\$\{\}/g, "") };
+        ? snip(body, { label: o.label, detail: t("snippet"), type: "text" })
+        : { label: o.label, detail: t("snippet"), type: "text", apply: body.replace(/\$\{\}/g, "") };
       item.boost = boost;
       out.push(item);
       continue;
@@ -311,7 +318,7 @@ export function decorate(options) {
       label: o.label,
       boost,
       type: TYPE[e.k] || "text",
-      detail: e.x ? plain(String(e.x).split("\n")[0].replace(/^#{1,6}\s+/, "")).split("\n")[0].slice(0, 120) : e.d,
+      detail: desc(e) ? plain(String(desc(e)).split("\n")[0].replace(/^#{1,6}\s+/, "")).split("\n")[0].slice(0, 120) : e.d,
       info: () => describe(e),
     });
   }

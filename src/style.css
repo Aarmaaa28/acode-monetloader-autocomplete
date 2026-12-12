@@ -172,6 +172,19 @@
 #monet .find input::placeholder { opacity: 0.6; }
 #monet .find input:focus { border-color: var(--accent); }
 #monet .find .count { flex: none; font: 11.5px/1.4 var(--mono); opacity: 0.6; white-space: nowrap; }
+#monet .find .lang { flex: none; display: flex; gap: 2px; }
+#monet .find .lang button {
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: 600 12px/1 var(--mono);
+  cursor: pointer;
+  opacity: 0.55;
+}
+#monet .find .lang button.on { opacity: 1; border-color: var(--accent); }
 
 #monet .head {
   max-width: 860px;

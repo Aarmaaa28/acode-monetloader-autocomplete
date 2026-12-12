@@ -59,7 +59,7 @@ function inline(src, ctx) {
   s = s.replace(/<[^>]+>/g, (tag) => (/^<\/?(b|i|s|u|del|em|strong|code|kbd|sup|sub|mark|small|br|span|abbr)[\s/>]/i.test(tag)
     ? hold(tag.replace(/ on\w+="[^"]*"/gi, "")) : "\u0002" + tag.slice(1)));
 
-  // urutannya penting: esc() dulu, emphasis setelahnya, potongan hold() ditempel terakhir
+  // order matters: esc() first, then emphasis, hold() pieces glued back last
   s = s.replace(/\u0000(\d+)\u0000/g, (all, i) => "\u0001" + i + "\u0001");
   s = esc(s);
   s = emphasis(s);

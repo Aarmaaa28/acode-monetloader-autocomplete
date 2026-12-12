@@ -1,6 +1,7 @@
 import css from "./style.css";
 import { DATA, cfg, complete, decorate, describe, known, lookup, quoted, typo, el } from "./core.js";
-import { mountPanel, unloadFaces } from "./docs.js";
+import { mountPanel, resetPanel, unloadFaces } from "./docs.js";
+import { lang, savedLang, setLang, t } from "./i18n.js";
 
 const PLUGIN_ID = "com.monetloader.autocomplete";
 
@@ -21,16 +22,16 @@ const homeCss = ".home{padding:16px 16px 20px;font-size:14.5px;line-height:1.62}
 
 const api = () => window.acode;
 const manager = () => window.editorManager;
-// acode.require melempar untuk modul yang tidak ada (mis. sideButton di Acode lama)
+// acode.require throws for missing modules (e.g. sideButton on old Acode)
 const need = (name) => {
   try {
     return api().require(name);
   } catch {
-    return null; // modul belum ada di versi Acode ini
+    return null; // module not in this Acode version yet
   }
 };
 
-// satu <style> untuk panel dan tooltip; id-nya mencegah suntik ganda
+// one <style> for panel and tooltip; the id stops double injection
 function style() {
   const host = document.head || document.documentElement;
   const old = host.querySelector("#monet-css");
@@ -90,7 +91,7 @@ function extensions() {
         create(self) {
           const box = el("div", "monet-hover");
           box.appendChild(describe(entry));
-          // layar sentuh tak pernah kirim mouseleave, jadi ditutup dari event global
+          // touch screens never send mouseleave, so close it from global events
           const shut = () => closeTip(self);
           document.addEventListener("pointerdown", shut, true);
           document.addEventListener("keydown", shut, true);
@@ -117,9 +118,9 @@ function extensions() {
           from,
           to: from + f.name.length,
           severity: "warning",
-          message: f.name + " tidak ada di data Monetloader. Mungkin " + f.fix + "?",
+          message: t("typoMessage", { name: f.name, fix: f.fix }),
           actions: [{
-            name: "Ganti ke " + f.fix,
+            name: t("typoFix", { fix: f.fix }),
             apply(target, a, b) {
               target.dispatch({ changes: { from: a, to: b, insert: f.fix } });
             },
@@ -159,7 +160,7 @@ function attach() {
   });
 }
 
-// host bisa view editor atau view tooltip; dispatch gagal berarti editor sudah mati
+// host can be the editor view or a tooltip view; a failed dispatch means the editor is gone
 function closeTip(host) {
   const target = host || view;
   const close = cfg.cm && cfg.cm.view && cfg.cm.view.closeHoverTooltips;
@@ -167,8 +168,8 @@ function closeTip(host) {
   try {
     target.dispatch({ effects: close });
   } catch (err) {
-    // lepas view supaya attach() memasang ulang
-    console.warn("Monetloader: tooltip gagal ditutup.", err);
+    // drop the view so attach() sets it up again
+    console.warn("Monetloader: tooltip failed to close.", err);
     if (target === view) view = null;
   }
 }
@@ -183,7 +184,12 @@ function showPanel() {
   closeTip();
   if (!page) return;
   if (!panel) {
-    panel = mountPanel();
+    panel = mountPanel((code) => {
+      persistLang(code);
+      panel = null;
+      refreshSide();
+      showPanel();
+    });
     panel.holder = el("div");
     panel.holder.appendChild(panel.root);
   }
@@ -194,64 +200,120 @@ function showPanel() {
   if (typeof page.show === "function") page.show();
 }
 
+function langToggle(onPick) {
+  const bar = el("div");
+  bar.style.cssText = "display:flex;gap:6px;margin:10px 0";
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "Language / Bahasa");
+  for (const [code, label] of [["en", "English"], ["id", "Indonesia"]]) {
+    const button = el("button", "open", label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", lang() === code ? "true" : "false");
+    if (lang() === code) button.style.fontWeight = "700";
+    button.addEventListener("click", () => {
+      if (lang() === code) return;
+      setLang(code);
+      resetPanel();
+      panel = null;
+      persistLang(code);
+      refreshSide();
+      onPick();
+    });
+    bar.appendChild(button);
+  }
+  return bar;
+}
+
 function home() {
   if (!page) return;
   const host = page.body || page;
   const wrap = el("div", "home");
   const title = el("p");
   title.appendChild(el("b", null, "Monetloader AutoComplete"));
-  title.appendChild(document.createTextNode(". " + DATA.length + " entri dari source MonetLoaderOSS 3.8.0, dan panduannya ditulis dari source yang sama."));
+  title.appendChild(document.createTextNode(t("homeIntro", { n: DATA.length })));
   const list = el("ul");
-  for (const line of [
-    "Saran saat ngetik: fungsi opcode, fungsi samp*, anggota imgui., sampfuncs., sampev., dan nama pustaka di dalam require(\"...\").",
-    "Tooltip waktu nama ditahan, plus penanda buat nama yang nggak ada di data.",
-    "Indeks API per kelompok, nomor RPC, dan panduan per topik ada di panel dokumentasi.",
-  ]) list.appendChild(el("li", null, line));
-  const action = el("button", "open", "Buka dokumentasi");
+  for (const line of [t("homeLine1"), t("homeLine2"), t("homeLine3")]) {
+    list.appendChild(el("li", null, line));
+  }
+  const action = el("button", "open", t("openDocs"));
   action.type = "button";
   action.addEventListener("click", showPanel);
-  wrap.append(title, list, action, el("p", "fine", "Data dari source GPL-3.0 (MonetLoaderOSS)."));
+  wrap.append(title, list, langToggle(home), action, el("p", "fine", t("homeFine")));
   host.innerHTML = "";
   const sheet = el("style");
   sheet.textContent = homeCss;
   host.append(sheet, wrap);
 }
 
+// Settings labels are static in Acode, so they carry both languages,
+// English first.
 const settings = [
-  { key: "enabled", text: "Saran muncul saat ngetik", checkbox: true, value: true },
-  { key: "minChars", text: "Huruf minimal sebelum saran muncul", prompt: "2", promptType: "number", value: 2 },
-  { key: "maxShown", text: "Saran maksimal yang ditampilkan", prompt: "60", promptType: "number", value: 60 },
+  { key: "lang", text: "Language / Bahasa (en/id)", prompt: "en", value: "en" },
+  { key: "enabled", text: "Suggestions while typing / Saran saat ngetik", checkbox: true, value: true },
+  { key: "minChars", text: "Minimum letters before suggestions / Huruf minimal sebelum saran muncul", prompt: "2", promptType: "number", value: 2 },
+  { key: "maxShown", text: "Max suggestions shown / Saran maksimal yang ditampilkan", prompt: "60", promptType: "number", value: 60 },
 ];
 
+function persistLang(code) {
+  const store = need("settings");
+  if (!store) return;
+  const saved = store.value[PLUGIN_ID] || {};
+  store.value[PLUGIN_ID] = {
+    enabled: cfg.enabled, minChars: cfg.minChars, maxShown: cfg.maxShown,
+    ...saved, lang: code,
+  };
+  if (typeof store.update === "function") store.update();
+}
+
+function refreshSide() {
+  if (!side) return;
+  try {
+    side.hide();
+  } catch {
+    // already gone; sideButton() below recreates it
+  }
+  side = null;
+  sideButton();
+}
+
 function save(key, value) {
-  if (key === "enabled") cfg.enabled = !!value;
+  if (key === "lang") {
+    setLang(String(value || "en").trim().toLowerCase());
+    resetPanel();
+    panel = null;
+    refreshSide();
+    home();
+  } else if (key === "enabled") cfg.enabled = !!value;
   else {
-    // batas atas supaya daftar saran tetap ringan di HP
+    // upper bound so the suggestion list stays light on a phone
     const number = parseInt(value, 10);
     if (number > 0) cfg[key] = Math.min(number, key === "maxShown" ? 200 : 6);
   }
   const store = need("settings");
   if (!store) return;
-  store.value[PLUGIN_ID] = { enabled: cfg.enabled, minChars: cfg.minChars, maxShown: cfg.maxShown };
+  store.value[PLUGIN_ID] = {
+    enabled: cfg.enabled, minChars: cfg.minChars, maxShown: cfg.maxShown, lang: lang(),
+  };
   if (typeof store.update === "function") store.update();
 }
 
 function load() {
   const store = need("settings");
   const saved = store && store.value && store.value[PLUGIN_ID];
+  setLang(saved && saved.lang ? saved.lang : savedLang());
   if (!saved) return;
   if (typeof saved.enabled === "boolean") cfg.enabled = saved.enabled;
   if (saved.minChars > 0) cfg.minChars = saved.minChars;
   if (saved.maxShown > 0) cfg.maxShown = saved.maxShown;
 }
 
-// detach() menutup tooltip, attach() memasang ulang di view baru
+// detach() closes the tooltip, attach() sets up again on the new view
 const switchFile = () => {
   detach();
   attach();
 };
 
-// editor bisa muncul belakangan: coba ulang enam kali, lalu MutationObserver
+// the editor can show up late: retry six times, then a MutationObserver
 function keepTrying() {
   if (timer) return;
   const again = () => {
@@ -274,7 +336,7 @@ function keepTrying() {
   }, RETRY_DELAYS[RETRY_DELAYS.length - 1] + 500);
 }
 
-// sideButton baru ada di Acode v316+, jadi tombol samping cuma bonus
+// sideButton only exists in Acode v316+, so the side button is a bonus
 function sideButton() {
   if (side) {
     side.show();
@@ -284,7 +346,7 @@ function sideButton() {
   if (typeof make !== "function") return;
   if (api() && typeof api().addIcon === "function") api().addIcon("monet-docs", SIDE_ICON, { monochrome: true });
   side = make({
-    text: "Dokumentasi",
+    text: t("docs"),
     icon: "monet-docs",
     onclick: () => showPanel(),
   });
@@ -313,7 +375,7 @@ export function stop() {
     try {
       side.hide();
     } catch (err) {
-      console.warn("Monetloader: tombol samping gagal dilepas.", err);
+      console.warn("Monetloader: side button failed to detach.", err);
     }
     side = null;
   }

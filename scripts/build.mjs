@@ -39,7 +39,7 @@ async function zip() {
       await stat(path.join(root, name));
       present.push(name);
     } catch (err) {
-      console.warn("  lewati, tidak ada:", name);
+      console.warn("  skipping, not found / lewati, tidak ada:", name);
     }
   }
   const out = path.join(root, "plugin.zip");
@@ -55,7 +55,7 @@ async function run() {
   if (watch) {
     const ctx = await context(options);
     await ctx.watch();
-    console.log("  menunggu perubahan...");
+    console.log("  watching for changes / menunggu perubahan...");
     return;
   }
   const result = await build(options);

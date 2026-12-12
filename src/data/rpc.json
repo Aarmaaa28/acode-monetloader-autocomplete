@@ -9,7 +9,9 @@
 "x": "Server mengganti nama pemain yang sedang terlihat, misalnya setelah admin memakai SetPlayerName. `success` diisi 1 supaya klien menerima nama baru.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 NameLength, char[] Name, UINT8 bSuccess",
-"ev": "onSetPlayerName"
+"ev": "onSetPlayerName",
+"xe": "Server changes the name of a player who's currently visible, e.g. after an admin uses SetPlayerName. `success` is set to 1 so the client accepts the new name.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERPOS",
@@ -20,7 +22,9 @@
 "x": "Server memindahkan pemain ke koordinat baru tanpa animasi. Layar ikut melompat karena posisi lokal langsung ditimpa.",
 "dir": "server ke klien",
 "p": "float x, float y, float z",
-"ev": "onSetPlayerPos"
+"ev": "onSetPlayerPos",
+"xe": "Server moves the player to new coordinates with no animation. The screen jumps too, since the local position gets overwritten right away.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERPOSFINDZ",
@@ -31,7 +35,9 @@
 "x": "Seperti RPC 12, tetapi ketinggian Z dicari sendiri oleh klien dengan menembak garis dari atas, jadi pemain selalu mendarat di permukaan.",
 "dir": "server ke klien",
 "p": "float x, float y, float z",
-"ev": "onSetPlayerPosFindZ"
+"ev": "onSetPlayerPosFindZ",
+"xe": "Like RPC 12, but the client works out the Z height itself by casting a ray down from above, so the player always lands on a surface.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERHEALTH",
@@ -42,7 +48,9 @@
 "x": "Server menetapkan darah pemain. Nilai 0 atau kurang membuat pemain mati di klien, sedangkan angka di atas 100 membuat bilah darah tampak penuh.",
 "dir": "server ke klien",
 "p": "float health",
-"ev": "onSetPlayerHealth"
+"ev": "onSetPlayerHealth",
+"xe": "Server sets the player's health. 0 or less kills the player on the client, and anything over 100 just makes the health bar look full.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRTOGGLEPLAYERCONTROLLABLE",
@@ -53,7 +61,9 @@
 "x": "Server mengunci atau melepas kendali pemain atas karakter dan kamera. Sering dipakai saat cutscene atau sebelum dialog muncul.",
 "dir": "server ke klien",
 "p": "UINT8 moveable",
-"ev": "onTogglePlayerControllable"
+"ev": "onTogglePlayerControllable",
+"xe": "Server locks or unlocks the player's control over their character and camera. Often used during cutscenes or before a dialog shows up.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRPLAYSOUND",
@@ -64,7 +74,9 @@
 "x": "Server memutar suara dari daftar `Audio:` di game pada posisi tertentu. Klien bingung bila nomornya tidak ada di `audio` pada `config.json` server.",
 "dir": "server ke klien",
 "p": "UINT32 soundid, float x, float y, float z",
-"ev": "onPlaySound"
+"ev": "onPlaySound",
+"xe": "Server plays a sound from the game's `Audio:` list at a given position. The client gets confused if that number isn't in `audio` in the server's `config.json`.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERWORLDBOUNDS",
@@ -75,7 +87,9 @@
 "x": "Server membatasi wilayah gerak pemain dengan kotak pembatas. Keluar dari kotak membuat pemain tertahan di tepinya.",
 "dir": "server ke klien",
 "p": "float max_x, float min_x, float max_y, float min_y",
-"ev": "onSetWorldBounds"
+"ev": "onSetWorldBounds",
+"xe": "Server limits where the player can move with a bounding box. Leaving the box gets the player held at its edge.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRGIVEPLAYERMONEY",
@@ -86,7 +100,9 @@
 "x": "Server menambah atau mengurangi uang pemain. Angka negatif mengurangi saldo, dan klien menampilkan perubahan saldo tanpa animasi.",
 "dir": "server ke klien",
 "p": "INT32 iMoney",
-"ev": "onGivePlayerMoney"
+"ev": "onGivePlayerMoney",
+"xe": "Server adds to or takes from the player's money. A negative number takes money away, and the client shows the balance change with no animation.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERFACINGANGLE",
@@ -97,7 +113,9 @@
 "x": "Server menetapkan sudut hadap karakter dalam derajat, dihitung searah jarum jam dari utara.",
 "dir": "server ke klien",
 "p": "float angle",
-"ev": "onSetPlayerFacingAngle"
+"ev": "onSetPlayerFacingAngle",
+"xe": "Server sets which way the character faces, in degrees, clockwise from north.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRRESETPLAYERMONEY",
@@ -108,7 +126,9 @@
 "x": "Server mengembalikan saldo pemain ke nol tanpa animasi. Pasangan dari RPC 18.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to reset the money.",
-"ev": "onResetPlayerMoney"
+"ev": "onResetPlayerMoney",
+"xe": "Server puts the player's balance back to zero, no animation. The counterpart to RPC 18.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRRESETPLAYERWEAPONS",
@@ -119,7 +139,9 @@
 "x": "Server menghapus semua senjata yang dipegang pemain, tanpa mengubah amunisi yang tersimpan di server.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to reset the weapons.",
-"ev": "onResetPlayerWeapons"
+"ev": "onResetPlayerWeapons",
+"xe": "Server removes every weapon the player is holding, without touching the ammo stored on the server.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRGIVEPLAYERWEAPON",
@@ -130,7 +152,9 @@
 "x": "Server memberi senjata beserta amunisi ke pemain, sama seperti GivePlayerWeapon di sisi server. Model yang tidak dikenal tetap terkirim, klien yang mengabaikannya.",
 "dir": "server ke klien",
 "p": "UINT32 dWeaponID, UINT32 dBullets",
-"ev": "onGivePlayerWeapon"
+"ev": "onGivePlayerWeapon",
+"xe": "Server gives the player a weapon and ammo, same as GivePlayerWeapon on the server side. Unknown models still get sent; the client just ignores them.",
+"dire": "server to client"
 },
 {
 "l": "RPC_CLICKPLAYER",
@@ -141,7 +165,9 @@
 "x": "Klien mengirim klik pada pemain lain yang terlihat di layar, misalnya saat pemain menekan tombol target. Server menerimanya lewat OnPlayerClickPlayer.",
 "dir": "klien ke server",
 "p": "uint16 playerId, uint8 source",
-"ev": "onSendClickPlayer"
+"ev": "onSendClickPlayer",
+"xe": "Client sends a click on another player visible on screen, e.g. when the player presses the target button. The server gets it through OnPlayerClickPlayer.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRSETVEHICLEPARAMSEX",
@@ -152,7 +178,9 @@
 "x": "Server mengatur status kendaraan dari sisi pemain: mesin, lampu, alarm, pintu, bagasi, kap, objektif, sampai status pintu dan kaca per posisi.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT8 bEngine, UINT8 bLights, UINT8 bAlarm, UINT8 bDoors, UINT8 bBonnet, UINT8 bBoot, UINT8 bObjective, UINT8 bSiren, UINT8 bDoorDriver, UINT8 bDoorPassenger, UINT8 bDoorBackLeft, UINT8 bDoorBackRight, UINT8 bWindowDriver, UINT8 bWindowPassenger, UINT8 bWindowBackLeft, UINT8 bWindowBackRight",
-"ev": "onSetVehicleParamsEx"
+"ev": "onSetVehicleParamsEx",
+"xe": "Server sets a vehicle's state for a player: engine, lights, alarm, doors, trunk, hood, objective, plus per-seat door and window states.",
+"dire": "server to client"
 },
 {
 "l": "RPC_CLIENTJOIN",
@@ -163,7 +191,9 @@
 "x": "RPC pertama saat klien masuk: versi klien, mod, nama, jawaban tantangan, dan kunci otentikasi. Server membalasnya dengan RPC 137 bila diterima.",
 "dir": "klien ke server",
 "p": "int32 version, uint8 mod, string8 nickname, int32 challengeResponse, string8 joinAuthKey, string8 clientVer, int32 challengeResponse2",
-"ev": "onSendClientJoin"
+"ev": "onSendClientJoin",
+"xe": "First RPC when a client joins: client version, mod, name, challenge answer, and auth key. The server replies with RPC 137 if it's accepted.",
+"dire": "client to server"
 },
 {
 "l": "RPC_ENTERVEHICLE",
@@ -175,7 +205,9 @@
 "dir": "dua arah",
 "p": "uint16 vehicleId, bool8 passenger",
 "p2": "uint16 playerId, uint16 vehicleId, bool8 passenger",
-"ev": "onSendEnterVehicle / onPlayerEnterVehicle"
+"ev": "onSendEnterVehicle / onPlayerEnterVehicle",
+"xe": "Client tells the server its player has started getting into a vehicle, seat included. The server decides whether that's allowed through OnPlayerEnterVehicle.",
+"dire": "both ways"
 },
 {
 "l": "RPC_ENTEREDITOBJECT",
@@ -185,7 +217,9 @@
 "v": 27,
 "x": "Server meminta klien masuk ke mode penyuntingan objek. Tanpa RPC ini, RPC 117 dan 45 tidak berpengaruh.",
 "dir": "klien ke server",
-"p": "There are no parameters, just send this RPC to the player that should be able to select the object."
+"p": "There are no parameters, just send this RPC to the player that should be able to select the object.",
+"xe": "Server asks the client to enter object editing mode. Without this RPC, RPC 117 and 45 do nothing.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRCANCELEDIT",
@@ -196,7 +230,9 @@
 "x": "Server membatalkan mode penyuntingan objek yang sedang berjalan di klien.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player that should quit the object editing.",
-"ev": "onCancelEdit"
+"ev": "onCancelEdit",
+"xe": "Server cancels the object editing mode running on the client.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERTIME",
@@ -207,7 +243,9 @@
 "x": "Server menetapkan jam pemain secara lokal, terpisah dari waktu dunia. Nilainya hanya tampilan sampai RPC 30 menyalakannya.",
 "dir": "server ke klien",
 "p": "UINT8 bHour, UINT8 bMinute",
-"ev": "onSetPlayerTime"
+"ev": "onSetPlayerTime",
+"xe": "Server sets the player's clock locally, separate from world time. It's only for display until RPC 30 turns it on.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRTOGGLECLOCK",
@@ -218,7 +256,9 @@
 "x": "Server menyalakan atau mematikan jam lokal yang diatur RPC 29.",
 "dir": "server ke klien",
 "p": "UINT8 toggle",
-"ev": "onSetToggleClock"
+"ev": "onSetToggleClock",
+"xe": "Server turns the local clock set by RPC 29 on or off.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRIPTCASH",
@@ -229,7 +269,9 @@
 "x": "Klien melaporkan uangnya bertambah atau berkurang, misalnya setelah mengambil hadiah. Server memakai laporan ini untuk menyesuaikan saldo.",
 "dir": "klien ke server",
 "p": "int32 amount, int32 increaseType",
-"ev": "onSendMoneyIncreaseNotification"
+"ev": "onSendMoneyIncreaseNotification",
+"xe": "Client reports its money going up or down, e.g. after picking up a reward. The server uses that report to adjust the balance.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRWORLDPLAYERADD",
@@ -240,7 +282,9 @@
 "x": "Server menambahkan pemain ke dunia yang terlihat klien, lengkap dengan tim, model, posisi, sudut, warna, dan gaya bertarung. Panggilan baliknya OnPlayerStreamIn.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 team, UINT32 dSkinId, float PosX, float PosY, float PosZ, float facing_angle, UINT32 player_color, UINT8 fighting_style, UINT16 wSkillLevel",
-"ev": "onPlayerStreamIn"
+"ev": "onPlayerStreamIn",
+"xe": "Server adds a player to the world the client can see, with team, model, position, angle, color, and fighting style. The callback is OnPlayerStreamIn.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERSHOPNAME",
@@ -251,7 +295,9 @@
 "x": "Server mengganti nama toko yang dibeli pemain, yang tampil di pintu masuk toko. Nama dibatasi 32 karakter.",
 "dir": "server ke klien",
 "p": "UINT32 length, char[] Name",
-"ev": "onSetShopName"
+"ev": "onSetShopName",
+"xe": "Server changes the name of a shop the player bought, the one shown at the shop entrance. Names are capped at 32 characters.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERSKILLLEVEL",
@@ -262,7 +308,9 @@
 "x": "Server menetapkan tingkat keahlian senjata pemain, misalnya Pistol atau Desert Eagle. Tingkat ini memengaruhi akurasi dan kecepatan mengisi ulang.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT32 dSkillID, UINT16 wLevel",
-"ev": "onSetPlayerSkillLevel"
+"ev": "onSetPlayerSkillLevel",
+"xe": "Server sets the player's weapon skill level, e.g. for the Pistol or Desert Eagle. That level affects accuracy and reload speed.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERDRUNKLEVEL",
@@ -273,7 +321,9 @@
 "x": "Server menetapkan tingkat mabuk pemain, dari 0 sampai 50000. Angka besar membuat kamera bergoyang dan karakter sempoyongan.",
 "dir": "server ke klien",
 "p": "INT32 iDrunkLevel",
-"ev": "onSetPlayerDrunk"
+"ev": "onSetPlayerDrunk",
+"xe": "Server sets how drunk the player is, from 0 to 50000. Big numbers make the camera sway and the character stagger.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRCREATE3DTEXTLABEL",
@@ -284,7 +334,9 @@
 "x": "Server membuat label teks tiga dimensi di dunia, dengan warna, jarak tampil, uji pandang, dan opsi menempel ke pemain atau kendaraan.",
 "dir": "server ke klien",
 "p": "UINT16 wLabelID, UINT32 color, float x, float y, float z, float DrawDistance, UINT8 testLOS, UINT16 attachedPlayer, UINT16 attachedVehicle, CSTRING text[4096]",
-"ev": "onCreate3DText"
+"ev": "onCreate3DText",
+"xe": "Server creates a 3D text label in the world, with color, draw distance, a line-of-sight test, and options to attach it to a player or vehicle.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRDISABLECHECKPOINT",
@@ -295,7 +347,9 @@
 "x": "Server mematikan checkpoint yang sedang tampil di klien. Tidak ada argumen karena hanya satu checkpoint yang bisa aktif.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to disable the checkpoint.",
-"ev": "onDisableCheckpoint"
+"ev": "onDisableCheckpoint",
+"xe": "Server turns off the checkpoint currently shown on the client. No arguments, since only one checkpoint can be active.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETRACECHECKPOINT",
@@ -306,7 +360,9 @@
 "x": "Server memasang checkpoint balapan, dengan tipe panah, posisi sekarang, posisi berikutnya, dan ukuran.",
 "dir": "server ke klien",
 "p": "UINT8 type, float X, float Y, float Z, float nextposX, float nextposY, float nextposZ, float radius",
-"ev": "onSetRaceCheckpoint"
+"ev": "onSetRaceCheckpoint",
+"xe": "Server sets up a race checkpoint, with arrow type, current position, next position, and size.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRDISABLERACECHECKPOINT",
@@ -317,7 +373,9 @@
 "x": "Server mematikan checkpoint balapan di klien.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to disable the checkpoint.",
-"ev": "onDisableRaceCheckpoint"
+"ev": "onDisableRaceCheckpoint",
+"xe": "Server turns off the race checkpoint on the client.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRGAMEMODERESTART",
@@ -328,7 +386,9 @@
 "x": "Server memerintahkan klien kembali ke layar koneksi karena server akan mulai ulang. Klien menampilkan pesan bahwa server sedang restart.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player that should be reconnected.",
-"ev": "onGamemodeRestart"
+"ev": "onGamemodeRestart",
+"xe": "Server tells the client to go back to the connection screen because the server is about to restart. The client shows a message saying the server is restarting.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRPLAYAUDIOSTREAM",
@@ -339,7 +399,9 @@
 "x": "Server memutar aliran audio dari URL pada posisi tertentu, dipakai untuk radio kendaraan atau suara lingkungan.",
 "dir": "server ke klien",
 "p": "UINT8 UrlLength, char[] Url, float x, float y, float z, float radius, UINT8 UsePos",
-"ev": "onPlayAudioStream"
+"ev": "onPlayAudioStream",
+"xe": "Server plays an audio stream from a URL at a given position, used for vehicle radio or ambient sound.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSTOPAUDIOSTREAM",
@@ -350,7 +412,9 @@
 "x": "Server menghentikan aliran audio yang diputar RPC 41.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to stop the audio stream for.",
-"ev": "onStopAudioStream"
+"ev": "onStopAudioStream",
+"xe": "Server stops the audio stream started by RPC 41.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRREMOVEBUILDINGFORPLAYER",
@@ -361,7 +425,9 @@
 "x": "Server meminta klien menghapus objek peta permanen di sekitar titik tertentu, misalnya pohon atau pagar dari peta bawaan.",
 "dir": "server ke klien",
 "p": "UINT32 dObjectModel, float x, float y, float z, float radius",
-"ev": "onRemoveBuilding"
+"ev": "onRemoveBuilding",
+"xe": "Server asks the client to remove permanent map objects around a point, e.g. trees or fences from the stock map.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRCREATEOBJECT",
@@ -372,7 +438,9 @@
 "x": "Server membuat objek yang dikendalikan server, lengkap dengan model, posisi, sudut, jarak tampil, dan opsi menempel ke kendaraan atau objek lain.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID, UINT32 ModelID, float x, float y, float z, float rotx, float roty, float rotz, float DrawDistance, UINT8 NoCameraCol, UINT16 attachedVehicle, UINT16 attachedObject, float AttachOffsetX, float AttachOffsetY, float AttachOffsetZ, float AttachRotX, float AttachRotY, float AttachRotZ, UINT8 SyncRotation",
-"ev": "onCreateObject"
+"ev": "onCreateObject",
+"xe": "Server creates a server-controlled object, with model, position, angle, draw distance, and options to attach it to a vehicle or another object.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETOBJECTPOS",
@@ -383,7 +451,9 @@
 "x": "Server memindahkan objek ke posisi baru. Objek yang sedang bergerak lewat RPC 99 harus dihentikan dulu.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID, float x, float y, float z",
-"ev": "onSetObjectPosition"
+"ev": "onSetObjectPosition",
+"xe": "Server moves an object to a new position. An object that's moving through RPC 99 has to be stopped first.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETOBJECTROT",
@@ -394,7 +464,9 @@
 "x": "Server memutar objek ke sudut baru dalam derajat.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID, float rotx, float roty, float rotz",
-"ev": "onSetObjectRotation"
+"ev": "onSetObjectRotation",
+"xe": "Server rotates an object to a new angle, in degrees.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRDESTROYOBJECT",
@@ -405,7 +477,9 @@
 "x": "Server menghapus objek dari dunia klien. Nomor objek yang sama tidak boleh dipakai lagi sebelum dibuat ulang.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID",
-"ev": "onDestroyObject"
+"ev": "onDestroyObject",
+"xe": "Server removes an object from the client's world. The same object ID can't be used again until it's created again.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SERVERCOMMAND",
@@ -416,7 +490,9 @@
 "x": "Server menjalankan perintah konsol dan mengirim baris keluarannya ke klien, misalnya hasil `rcon` yang tampil di kotak chat.",
 "dir": "klien ke server",
 "p": "string32 command",
-"ev": "onSendCommand"
+"ev": "onSendCommand",
+"xe": "Server runs a console command and sends its output lines to the client, e.g. `rcon` output showing up in the chat box.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SPAWN",
@@ -426,7 +502,9 @@
 "v": 52,
 "x": "Klien melaporkan bahwa pemainnya sudah selesai memuat dan siap memilih tempat lahir. Server memakai ini untuk melanjutkan ke OnPlayerRequestClass.",
 "dir": "klien ke server",
-"ev": "onSendSpawn"
+"ev": "onSendSpawn",
+"xe": "Client reports that its player has finished loading and is ready to pick a spawn point. The server uses this to move on to OnPlayerRequestClass.",
+"dire": "client to server"
 },
 {
 "l": "RPC_DEATH",
@@ -437,7 +515,9 @@
 "x": "Klien melaporkan kematian pemainnya sendiri, dipakai server untuk memulai hitungan respawn.",
 "dir": "klien ke server",
 "p": "uint8 reason, uint16 killerId",
-"ev": "onSendDeathNotification"
+"ev": "onSendDeathNotification",
+"xe": "Client reports its own player's death, which the server uses to start the respawn countdown.",
+"dire": "client to server"
 },
 {
 "l": "RPC_NPCJOIN",
@@ -448,7 +528,9 @@
 "x": "Versi NPC dari RPC 25. Klien NPC memperkenalkan diri dengan versi, mod, nama, dan jawaban tantangan.",
 "dir": "klien ke server",
 "p": "int32 version, uint8 mod, string8 nickname, int32 challengeResponse",
-"ev": "onSendNPCJoin"
+"ev": "onSendNPCJoin",
+"xe": "The NPC version of RPC 25. An NPC client introduces itself with version, mod, name, and challenge answer.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRDEATHMESSAGE",
@@ -459,7 +541,9 @@
 "x": "Server menampilkan pesan pembunuhan di chat, berisi pembunuh, korban, dan alasan kematian. Alasan memakai nomor penyebab dari daftar SA-MP.",
 "dir": "server ke klien",
 "p": "UINT16 wKillerID, UINT16 wPlayerID, UINT8 reason",
-"ev": "onPlayerDeathNotification"
+"ev": "onPlayerDeathNotification",
+"xe": "Server shows a kill message in chat, with killer, victim, and reason for the death. The reason uses a cause ID from the SA-MP list.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERMAPICON",
@@ -470,7 +554,9 @@
 "x": "Server memasang ikon peta pada posisi, tipe, warna, dan gaya tertentu. Ikon bisa diganti dengan memakai nomor ikon yang sama.",
 "dir": "server ke klien",
 "p": "UINT8 bIconID, float posX, float posY, float posZ, UINT8 type, UINT32 color, UINT8 style",
-"ev": "onSetMapIcon"
+"ev": "onSetMapIcon",
+"xe": "Server puts a map icon at a position, with a type, color, and style. An icon can be replaced by reusing the same icon ID.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRREMOVEVEHICLECOMPONENT",
@@ -481,7 +567,9 @@
 "x": "Server melepas komponen tuning dari kendaraan, misalnya spoiler atau roda, dengan nomor komponen SA-MP.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT16 wComponentID",
-"ev": "onRemoveVehicleComponent"
+"ev": "onRemoveVehicleComponent",
+"xe": "Server removes a tuning component from a vehicle, e.g. a spoiler or wheels, by SA-MP component ID.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRUPDATE3DTEXTLABEL",
@@ -491,7 +579,9 @@
 "v": 58,
 "x": "Server mengganti teks dan warna label tiga dimensi yang sudah dibuat RPC 36.",
 "dir": "klien ke server",
-"p": "UINT16 wLabelID"
+"p": "UINT16 wLabelID",
+"xe": "Server changes the text and color of a 3D label created by RPC 36.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRCHATBUBBLE",
@@ -502,7 +592,9 @@
 "x": "Server menampilkan gelembung chat di atas pemain, dengan warna, jarak gambar, durasi, dan isi teks.",
 "dir": "server ke klien",
 "p": "UINT16 playerid, UINT32 color, float drawDistance, UINT32 expiretime, UINT8 textLength, char[] text",
-"ev": "onPlayerChatBubble"
+"ev": "onPlayerChatBubble",
+"xe": "Server shows a chat bubble above a player, with color, draw distance, duration, and the text.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSOMEUPDATE",
@@ -512,7 +604,9 @@
 "v": 60,
 "x": "Klien meminta pembaruan status kota, misalnya jumlah anggota gang, setelah kejadian tertentu.",
 "dir": "klien ke server",
-"p": "INT32 time"
+"p": "INT32 time",
+"xe": "Client asks for a city status update, e.g. the number of gang members, after some event.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRSHOWDIALOG",
@@ -523,7 +617,9 @@
 "x": "Server membuka dialog di klien: nomor dialog, gaya, judul, dua label tombol, dan isi teks. Gaya menentukan jumlah kolom dan kotak isian.",
 "dir": "server ke klien",
 "p": "INT16 wDialogID, UINT8 bDialogStyle, UINT8 bTitleLength, char[] szTitle, UINT8 bButton1Len, char[] szButton1, UINT8 bButton2Len, char[] szButton2, CSTRING szInfo[4096]",
-"ev": "onShowDialog"
+"ev": "onShowDialog",
+"xe": "Server opens a dialog on the client: dialog ID, style, title, two button labels, and body text. The style decides how many columns and input boxes there are.",
+"dire": "server to client"
 },
 {
 "l": "RPC_DIALOGRESPONSE",
@@ -534,7 +630,9 @@
 "x": "Klien mengirim jawaban dialog: nomor dialog, nomor tombol, nomor baris daftar, dan isi kotak isian. Server menerimanya di OnDialogResponse.",
 "dir": "klien ke server",
 "p": "uint16 dialogId, uint8 button, uint16 listboxId, string8 input",
-"ev": "onSendDialogResponse"
+"ev": "onSendDialogResponse",
+"xe": "Client sends the dialog response: dialog ID, button ID, list row, and what's in the input box. The server gets it in OnDialogResponse.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRDESTROYPICKUP",
@@ -545,7 +643,9 @@
 "x": "Server menghapus pickup dari dunia klien berdasarkan nomornya.",
 "dir": "server ke klien",
 "p": "INT32 iPickupID",
-"ev": "onDestroyPickup"
+"ev": "onDestroyPickup",
+"xe": "Server removes a pickup from the client's world by its ID.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRLINKVEHICLETOINTERIOR",
@@ -556,7 +656,9 @@
 "x": "Server memindahkan kendaraan ke interior lain tanpa mengubah posisinya di dunia luar.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT8 bInteriorID",
-"ev": "onLinkVehicleToInterior"
+"ev": "onLinkVehicleToInterior",
+"xe": "Server moves a vehicle to another interior without changing its position in the outside world.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERARMOUR",
@@ -567,7 +669,9 @@
 "x": "Server menetapkan armor pemain. Angka di atas 100 tetap tampil penuh, tetapi kerusakan dihitung dari nilai sebenarnya.",
 "dir": "server ke klien",
 "p": "float armour",
-"ev": "onSetPlayerArmour"
+"ev": "onSetPlayerArmour",
+"xe": "Server sets the player's armor. Over 100 it still looks full, but damage is worked out from the real value.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERARMEDWEAPON",
@@ -578,7 +682,9 @@
 "x": "Server memilih senjata yang sedang dipegang pemain, tanpa memberi senjata baru.",
 "dir": "server ke klien",
 "p": "UINT32 dWeaponID",
-"ev": "onSetPlayerArmedWeapon"
+"ev": "onSetPlayerArmedWeapon",
+"xe": "Server picks which weapon the player is holding, without giving them a new one.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETSPAWNINFO",
@@ -589,7 +695,9 @@
 "x": "Server menetapkan titik lahir pemain berikutnya: tim, model, posisi, sudut, dan tiga pasang senjata dengan amunisi. Dipakai saat respawn.",
 "dir": "server ke klien",
 "p": "UINT8 byteTeam, UINT32 dSkin, UINT8 unused, float X, float Y, float Z, float fRotation, UINT32 dSpawnWeapons1, UINT32 dSpawnWeapons2, UINT32 dSpawnWeapons3, UINT32 dSpawnWeaponsAmmo1, UINT32 dSpawnWeaponsAmmo2, UINT32 dSpawnWeaponsAmmo3",
-"ev": "onSetSpawnInfo"
+"ev": "onSetSpawnInfo",
+"xe": "Server sets the player's next spawn point: team, model, position, angle, and three weapon/ammo pairs. Used on respawn.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERTEAM",
@@ -600,7 +708,9 @@
 "x": "Server menetapkan tim pemain. Nilai 255 berarti tanpa tim, dan itu memengaruhi warna nama di layar.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 bTeamID",
-"ev": "onSetPlayerTeam"
+"ev": "onSetPlayerTeam",
+"xe": "Server sets the player's team. 255 means no team, and that affects the name color on screen.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRPUTPLAYERINVEHICLE",
@@ -611,7 +721,9 @@
 "x": "Server memasukkan pemain ke kursi kendaraan tanpa animasi masuk. Posisi duduk 0 adalah pengemudi.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT8 bSeatID",
-"ev": "onPutPlayerInVehicle"
+"ev": "onPutPlayerInVehicle",
+"xe": "Server puts the player in a vehicle seat with no enter animation. Seat 0 is the driver.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRREMOVEPLAYERFROMVEHICLE",
@@ -622,7 +734,9 @@
 "x": "Server mengeluarkan pemain dari kendaraan tanpa animasi keluar.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player that should be removed from a vehicle.",
-"ev": "onRemovePlayerFromVehicle"
+"ev": "onRemovePlayerFromVehicle",
+"xe": "Server takes the player out of a vehicle with no exit animation.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERCOLOR",
@@ -633,7 +747,9 @@
 "x": "Server menetapkan warna nama dan blip pemain. Nilai warna memakai format ARGB seperti `0xFF0000FF` untuk merah.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT32 dColor",
-"ev": "onSetPlayerColor"
+"ev": "onSetPlayerColor",
+"xe": "Server sets the player's name and blip color. Colors use ARGB format, like `0xFF0000FF` for red.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRDISPLAYGAMETEXT",
@@ -644,7 +760,9 @@
 "x": "Server menampilkan teks gaya game di tengah layar dengan gaya dan durasi tertentu, misalnya pemberitahuan misi. Teks dibatasi 128 karakter.",
 "dir": "server ke klien",
 "p": "UINT32 dStyle, UINT32 dTime, UINT32 dMessageLength, char[] Message",
-"ev": "onDisplayGameText"
+"ev": "onDisplayGameText",
+"xe": "Server shows game-style text in the middle of the screen with a given style and duration, e.g. a mission notice. Text is capped at 128 characters.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRFORCECLASSSELECTION",
@@ -655,7 +773,9 @@
 "x": "Server memaksa klien membuka layar pemilihan kelas, misalnya setelah gagal memilih tempat lahir.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to force class selection for.",
-"ev": "onForceClassSelection"
+"ev": "onForceClassSelection",
+"xe": "Server forces the client to open the class selection screen, e.g. after picking a spawn point failed.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRATTACHOBJECTTOPLAYER",
@@ -666,7 +786,9 @@
 "x": "Server menempelkan objek ke pemain dengan offset dan rotasi. Objek ikut bergerak bersama pemain.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID, UINT16 wPlayerID, float x, float y, float z, float rotx, float roty, float rotz",
-"ev": "onAttachObjectToPlayer"
+"ev": "onAttachObjectToPlayer",
+"xe": "Server attaches an object to a player with an offset and rotation. The object moves with the player.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRINITMENU",
@@ -677,7 +799,9 @@
 "x": "Server menyiapkan menu interaktif: judul, posisi, dua kolom, baris yang bisa ditekan, dan isi tiap kolom. Menunya baru tampil setelah RPC 77.",
 "dir": "server ke klien",
 "p": "UINT8 MenuID, UINT32 bColumns, UINT32 TitleLength, char[] Title, float PosX, float PosY, float Col1Width, float Col2Width, UINT32 bMenuEnabled, UINT32 bRowEnabled, UINT32 Col1HeaderLength, char[] Col1Header, UINT8 Col1Count, UINT32 Col1ItemsLength, char[] Col1Items, UINT32 Col2HeaderLength, char[] Col2Header, UINT8 Col2Count, UINT32 Col2ItemsLength, char[] Col2Items",
-"ev": "onInitMenu"
+"ev": "onInitMenu",
+"xe": "Server sets up an interactive menu: title, position, two columns, clickable rows, and what goes in each column. The menu doesn't show until RPC 77.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSHOWMENU",
@@ -688,7 +812,9 @@
 "x": "Server menampilkan menu yang sudah disiapkan RPC 76.",
 "dir": "server ke klien",
 "p": "UINT8 MenuID",
-"ev": "onShowMenu"
+"ev": "onShowMenu",
+"xe": "Server shows the menu set up by RPC 76.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRHIDEMENU",
@@ -699,7 +825,9 @@
 "x": "Server menyembunyikan menu tanpa membuang isinya.",
 "dir": "server ke klien",
 "p": "UINT8 MenuID",
-"ev": "onHideMenu"
+"ev": "onHideMenu",
+"xe": "Server hides the menu without throwing away its contents.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRCREATEEXPLOSION",
@@ -710,7 +838,9 @@
 "x": "Server membuat ledakan pada posisi tertentu dengan tipe ledakan dari daftar SA-MP. Tipe menentukan besar dan bunyinya.",
 "dir": "server ke klien",
 "p": "float X, float Y, float Z, UINT32 wType, float radius",
-"ev": "onCreateExplosion"
+"ev": "onCreateExplosion",
+"xe": "Server creates an explosion at a position, with an explosion type from the SA-MP list. The type decides how big it is and what it sounds like.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSHOWPLAYERNAMETAGFORPLAYER",
@@ -721,7 +851,9 @@
 "x": "Server menyalakan atau mematikan nama pemain lain di atas kepala. Angka 0 mematikan, 1 menyalakan.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 show",
-"ev": "onShowPlayerNameTag"
+"ev": "onShowPlayerNameTag",
+"xe": "Server turns another player's name tag above their head on or off. 0 is off, 1 is on.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRATTACHCAMERATOOBJECT",
@@ -732,7 +864,9 @@
 "x": "Server menempelkan kamera ke objek, sehingga pandangan mengikuti objek itu. Dilepas dengan RPC 162.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID",
-"ev": "onAttachCameraToObject"
+"ev": "onAttachCameraToObject",
+"xe": "Server attaches the camera to an object, so the view follows that object. It's detached with RPC 162.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRINTERPOLATECAMERA",
@@ -743,7 +877,9 @@
 "x": "Server menggeser kamera bertahap dari satu titik ke titik lain dalam waktu tertentu, dipakai untuk cutscene.",
 "dir": "server ke klien",
 "p": "bool bPosSet, float fromPosX, float fromPosY, float fromPosZ, float toPosX, float toPosY, float toPosZ, UINT32 time, UINT8 cutType",
-"ev": "onInterpolateCamera"
+"ev": "onInterpolateCamera",
+"xe": "Server slides the camera from one point to another over a set time, used for cutscenes.",
+"dire": "server to client"
 },
 {
 "l": "RPC_CLICKTEXTDRAW",
@@ -755,7 +891,9 @@
 "dir": "dua arah",
 "p": "uint16 textdrawId",
 "p2": "bool state, int32 hovercolor",
-"ev": "onSendClickTextDraw / onToggleSelectTextDraw"
+"ev": "onSendClickTextDraw / onToggleSelectTextDraw",
+"xe": "Client reports a click on a selectable textdraw, or asks the client to enter textdraw selection mode.",
+"dire": "both ways"
 },
 {
 "l": "RPC_SCRSETOBJECTMATERIAL",
@@ -765,7 +903,9 @@
 "v": 84,
 "x": "Server mengganti bahan atau teks bahan pada objek yang dikendalikan pemain. Jenis bahan di argumen pertama menentukan mana yang dipakai.",
 "dir": "server ke klien",
-"ev": "onSetObjectMaterial / onSetObjectMaterialText"
+"ev": "onSetObjectMaterial / onSetObjectMaterialText",
+"xe": "Server changes the material or material text on a player-controlled object. The material type in the first argument decides which one gets used.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRGANGZONESTOPFLASH",
@@ -776,7 +916,9 @@
 "x": "Server menghentikan kedip gang zone yang sedang berjalan.",
 "dir": "server ke klien",
 "p": "INT16 wGangZoneID",
-"ev": "onGangZoneStopFlash"
+"ev": "onGangZoneStopFlash",
+"xe": "Server stops a gang zone that's flashing.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRAPPLYANIMATION",
@@ -787,7 +929,9 @@
 "x": "Server memasang animasi pada pemain: pustaka, nama animasi, kecepatan, opsi mengunci posisi, dan durasi.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 AnimLibLength, char[] AnimLib, UINT8 AnimNameLength, char[] AnimName, float fDelta, bool loop, bool lockx, bool locky, bool freeze, UINT32 dTime",
-"ev": "onApplyPlayerAnimation"
+"ev": "onApplyPlayerAnimation",
+"xe": "Server applies an animation to a player: library, animation name, speed, position-lock options, and duration.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRCLEARANIMATIONS",
@@ -798,7 +942,9 @@
 "x": "Server menghapus animasi yang sedang berjalan pada pemain.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID",
-"ev": "onClearPlayerAnimation"
+"ev": "onClearPlayerAnimation",
+"xe": "Server clears the animation currently playing on a player.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERSPECIALACTION",
@@ -809,7 +955,9 @@
 "x": "Server menetapkan aksi khusus pemain, misalnya duduk, mengangkat tangan, atau merokok, memakai nomor dari daftar SPECIAL_ACTION.",
 "dir": "server ke klien",
 "p": "UINT8 bActionID",
-"ev": "onSetPlayerSpecialAction"
+"ev": "onSetPlayerSpecialAction",
+"xe": "Server sets the player's special action, e.g. sitting, hands up, or smoking, using an ID from the SPECIAL_ACTION list.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERFIGHTINGSTYLE",
@@ -820,7 +968,9 @@
 "x": "Server mengganti gaya bertarung pemain, misalnya tinju, karate, atau memakai senjata tajam.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 fightstyle",
-"ev": "onSetPlayerFightingStyle"
+"ev": "onSetPlayerFightingStyle",
+"xe": "Server changes the player's fighting style, e.g. boxing, karate, or using a bladed weapon.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERVELOCITY",
@@ -831,7 +981,9 @@
 "x": "Server memberi kecepatan pada pemain. Nilai ini tambahan di atas gerakan biasa, jadi kecepatan besar membuat pemain terlempar.",
 "dir": "server ke klien",
 "p": "float x, float y, float z",
-"ev": "onSetPlayerVelocity"
+"ev": "onSetPlayerVelocity",
+"xe": "Server gives the player velocity. It's on top of normal movement, so a big value sends the player flying.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETVEHICLEVELOCITY",
@@ -842,7 +994,9 @@
 "x": "Server memberi kecepatan pada kendaraan, dipakai untuk meluncurkan kendaraan atau memperbaiki gerak yang macet.",
 "dir": "server ke klien",
 "p": "UINT8 turn, float x, float y, float z",
-"ev": "onSetVehicleVelocity"
+"ev": "onSetVehicleVelocity",
+"xe": "Server gives a vehicle velocity, used to launch it or fix movement that's stuck.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRCLIENTMESSAGE",
@@ -853,7 +1007,9 @@
 "x": "Server mengirim satu baris pesan ke chat klien dengan warna. Ini RPC yang paling sering muncul, termasuk untuk perintah yang tidak dikenal.",
 "dir": "server ke klien",
 "p": "UINT32 dColor, UINT32 dMessageLength, char[] Message",
-"ev": "onServerMessage"
+"ev": "onServerMessage",
+"xe": "Server sends one line of chat to the client, with a color. This is the most common RPC, including for unknown commands.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETWORLDTIME",
@@ -864,7 +1020,9 @@
 "x": "Server menetapkan jam dunia untuk pemain. Berbeda dari RPC 29, nilai ini mengubah waktu di seluruh dunia game.",
 "dir": "server ke klien",
 "p": "UINT8 bHour",
-"ev": "onSetWorldTime"
+"ev": "onSetWorldTime",
+"xe": "Server sets the world clock for a player. Unlike RPC 29, this changes the time across the whole game world.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRCREATEPICKUP",
@@ -875,7 +1033,9 @@
 "x": "Server membuat pickup di dunia klien: nomor, model, jenis lahir, dan posisi. Jenis 0 berarti pickup biasa.",
 "dir": "server ke klien",
 "p": "INT32 iPickupID, INT32 iModelID, INT32 iSpawnType, float x, float y, float z",
-"ev": "onCreatePickup"
+"ev": "onCreatePickup",
+"xe": "Server creates a pickup in the client's world: ID, model, spawn type, and position. Type 0 is a normal pickup.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCMEVENT",
@@ -887,7 +1047,9 @@
 "dir": "dua arah",
 "p": "int32 vehicleId, int32 param1, int32 param2, int32 event",
 "p2": "uint16 playerId, int32 event, int32 vehicleId, int32 param1, int32 param2",
-"ev": "onSendVehicleTuningNotification / onVehicleTuningNotification"
+"ev": "onSendVehicleTuningNotification / onVehicleTuningNotification",
+"xe": "Client sends a vehicle tuning notice, e.g. after fitting a component at a mod shop. The server gets it in OnVehicleMod.",
+"dire": "both ways"
 },
 {
 "l": "RPC_WEAPONPICKUPDESTROY",
@@ -898,7 +1060,9 @@
 "x": "Klien melaporkan bahwa senjata di tanah sudah diambil, supaya server menghapusnya dari daftar.",
 "dir": "klien ke server",
 "p": "uint16 id",
-"ev": "onSendPickedUpWeapon"
+"ev": "onSendPickedUpWeapon",
+"xe": "Client reports that a weapon on the ground has been picked up, so the server can take it off its list.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRMOVEOBJECT",
@@ -909,7 +1073,9 @@
 "x": "Server menggeser objek ke posisi dan sudut tujuan dengan kecepatan tertentu. Gerakannya dihitung di klien, bukan di server.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID, float x, float y, float z, float target_X, float target_Y, float target_Z, float speed, float target_rX, float target_rY, float target_rZ",
-"ev": "onMoveObject"
+"ev": "onMoveObject",
+"xe": "Server moves an object to a target position and angle at a given speed. The movement is worked out on the client, not the server.",
+"dire": "server to client"
 },
 {
 "l": "RPC_CHAT",
@@ -921,7 +1087,9 @@
 "dir": "dua arah",
 "p": "string8 message",
 "p2": "uint16 playerId, string8 text",
-"ev": "onSendChat / onChatMessage"
+"ev": "onSendChat / onChatMessage",
+"xe": "Client sends a chat line the player typed. The server gets it in OnPlayerText before the message shows on other players' screens.",
+"dire": "both ways"
 },
 {
 "l": "RPC_SRVNETSTATS",
@@ -931,7 +1099,9 @@
 "v": 102,
 "x": "Klien meminta statistik jaringan dari server; server membalas dengan angka paket, ping, dan kehilangan paket.",
 "dir": "dua arah",
-"ev": "onSendServerStatisticsRequest / onServerStatisticsResponse"
+"ev": "onSendServerStatisticsRequest / onServerStatisticsResponse",
+"xe": "Client asks the server for network stats; the server replies with packet counts, ping, and packet loss.",
+"dire": "both ways"
 },
 {
 "l": "RPC_CLIENTCHECK",
@@ -943,7 +1113,9 @@
 "dir": "dua arah",
 "p": "uint8 requestType, int32 result1, uint8 result2",
 "p2": "uint8 requestType, int32 subject, uint16 offset, uint16 length",
-"ev": "onSendClientCheckResponse / onClientCheck"
+"ev": "onSendClientCheckResponse / onClientCheck",
+"xe": "Server checks client memory at a given address, range, and size, looking for cheats. The client replies through RPC 103 in the other direction.",
+"dire": "both ways"
 },
 {
 "l": "RPC_SCRENABLESTUNTBONUSFORPLAYER",
@@ -954,7 +1126,9 @@
 "x": "Server menyalakan atau mematikan bonus stunt untuk pemain, yang memberi uang saat melakukan trik di udara.",
 "dir": "server ke klien",
 "p": "UINT8 enable",
-"ev": "onEnableStuntBonus"
+"ev": "onEnableStuntBonus",
+"xe": "Server turns the stunt bonus on or off for a player. That's the one that pays out for tricks in the air.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRTEXTDRAWSETSTRING",
@@ -965,7 +1139,9 @@
 "x": "Server mengganti teks pada textdraw yang sedang tampil tanpa membuat ulang textdraw-nya.",
 "dir": "server ke klien",
 "p": "UINT16 wTextDrawID, UINT16 TextLength, char[] Text",
-"ev": "onTextDrawSetString"
+"ev": "onTextDrawSetString",
+"xe": "Server changes the text on a textdraw that's already showing, without recreating the textdraw.",
+"dire": "server to client"
 },
 {
 "l": "RPC_DAMAGEVEHICLE",
@@ -977,7 +1153,9 @@
 "dir": "dua arah",
 "p": "uint16 vehicleId, int32 panelDmg, int32 doorDmg, uint8 lights, uint8 tires",
 "p2": "uint16 vehicleId, int32 panelDmg, int32 doorDmg, uint8 lights, uint8 tires",
-"ev": "onSendVehicleDamaged / onVehicleDamageStatusUpdate"
+"ev": "onSendVehicleDamaged / onVehicleDamageStatusUpdate",
+"xe": "Client reports vehicle damage: panels, doors, lights, and tires. The server uses that report for OnVehicleDamageStatusUpdate.",
+"dire": "both ways"
 },
 {
 "l": "RPC_SCRSETCHECKPOINT",
@@ -988,7 +1166,9 @@
 "x": "Server memasang checkpoint biasa pada posisi dengan radius tertentu. Hanya satu checkpoint yang bisa aktif.",
 "dir": "server ke klien",
 "p": "float x, float y, float z, float radius",
-"ev": "onSetCheckpoint"
+"ev": "onSetCheckpoint",
+"xe": "Server sets a normal checkpoint at a position with a given radius. Only one checkpoint can be active.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRGANGZONECREATE",
@@ -999,7 +1179,9 @@
 "x": "Server membuat gang zone pada kotak koordinat dengan warna tertentu.",
 "dir": "server ke klien",
 "p": "INT16 wGangZoneID, float min_x, float min_y, float max_x, float max_y, UINT32 color",
-"ev": "onCreateGangZone"
+"ev": "onCreateGangZone",
+"xe": "Server creates a gang zone over a coordinate box, in a given color.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRPLAYCRIMEREPORT",
@@ -1010,7 +1192,9 @@
 "x": "Server menampilkan laporan kriminal di layar, misalnya pencurian kendaraan, lengkap dengan kendaraan dan korban.",
 "dir": "server ke klien",
 "p": "UINT16 suspectId, UINT32 inVehicle, UINT32 vehicleModel, UINT32 vehicleColor, UINT32 crime, float x, float y, float z",
-"ev": "onPlayCrimeReport"
+"ev": "onPlayCrimeReport",
+"xe": "Server shows a crime report on screen, e.g. a vehicle theft, with the vehicle and victim.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERATTACHEDOBJECT",
@@ -1021,7 +1205,9 @@
 "x": "Server memasang objek ke tubuh pemain pada indeks tertentu, dengan model, tulang, offset, rotasi, skala, dan dua warna bahan.",
 "dir": "server ke klien",
 "p": "UINT16 playerid, UINT32 Index, bool create, UINT32 Model, UINT32 bone, float fOffsetX, float fOffsetY, float fOffsetZ, float fRotX, float fRotY, float fRotZ, float fScaleX, float fScaleY, float fScaleZ, UINT32 materialcolor1, UINT32 materialcolor2",
-"ev": "onSetPlayerAttachedObject"
+"ev": "onSetPlayerAttachedObject",
+"xe": "Server attaches an object to a player's body at a given index, with model, bone, offset, rotation, scale, and two material colors.",
+"dire": "server to client"
 },
 {
 "l": "RPC_GIVETAKEDAMAGE",
@@ -1031,7 +1217,9 @@
 "v": 115,
 "x": "Klien melaporkan kerusakan yang diberikan atau diterima, termasuk senjata dan bagian tubuh. SAMP.Lua memisahnya jadi onSendGiveDamage dan onSendTakeDamage.",
 "dir": "klien ke server",
-"ev": "onSendGiveDamage / onSendTakeDamage"
+"ev": "onSendGiveDamage / onSendTakeDamage",
+"xe": "Client reports damage dealt or taken, weapon and body part included. SAMP.Lua splits it into onSendGiveDamage and onSendTakeDamage.",
+"dire": "client to server"
 },
 {
 "l": "RPC_EDITATTACHEDOBJECT",
@@ -1043,7 +1231,9 @@
 "dir": "dua arah",
 "p": "int32 response, int32 index, int32 model, int32 bone, vector3d position, vector3d rotation, vector3d scale, int32 color1, int32 color2",
 "p2": "int32 index",
-"ev": "onSendEditAttachedObject / onEditAttachedObject"
+"ev": "onSendEditAttachedObject / onEditAttachedObject",
+"xe": "Server opens editing for an object attached to a player's body, or the client sends back the edit result.",
+"dire": "both ways"
 },
 {
 "l": "RPC_EDITOBJECT",
@@ -1055,7 +1245,9 @@
 "dir": "dua arah",
 "p": "bool playerObject, uint16 objectId, int32 response, vector3d position, vector3d rotation",
 "p2": "bool playerObject, uint16 objectId",
-"ev": "onSendEditObject / onEnterEditObject"
+"ev": "onSendEditObject / onEnterEditObject",
+"xe": "Server asks the client to edit a specific object, or the client sends back the edited object with its position and rotation.",
+"dire": "both ways"
 },
 {
 "l": "RPC_SETINTERIORID",
@@ -1066,7 +1258,9 @@
 "x": "Klien memberi tahu server bahwa interior pemain berubah, dipakai untuk menyinkronkan keadaan sebelum teleport.",
 "dir": "klien ke server",
 "p": "uint8 interior",
-"ev": "onSendInteriorChangeNotification"
+"ev": "onSendInteriorChangeNotification",
+"xe": "Client tells the server the player's interior changed, used to sync things up before a teleport.",
+"dire": "client to server"
 },
 {
 "l": "RPC_MAPMARKER",
@@ -1077,7 +1271,9 @@
 "x": "Klien mengirim penanda peta yang dipilih pemain di menu peta, sering dipakai untuk sistem waypoint sendiri.",
 "dir": "klien ke server",
 "p": "vector3d position",
-"ev": "onSendMapMarker"
+"ev": "onSendMapMarker",
+"xe": "Client sends the map marker the player picked in the map menu, often used for custom waypoint systems.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRGANGZONEDESTROY",
@@ -1088,7 +1284,9 @@
 "x": "Server menghapus gang zone dari peta klien.",
 "dir": "server ke klien",
 "p": "INT16 wGangZoneID",
-"ev": "onGangZoneDestroy"
+"ev": "onGangZoneDestroy",
+"xe": "Server removes a gang zone from the client's map.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRGANGZONEFLASH",
@@ -1099,7 +1297,9 @@
 "x": "Server membuat gang zone berkedip dengan warna tertentu.",
 "dir": "server ke klien",
 "p": "INT16 wGangZoneID, UINT32 color",
-"ev": "onGangZoneFlash"
+"ev": "onGangZoneFlash",
+"xe": "Server makes a gang zone flash in a given color.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSTOPOBJECT",
@@ -1110,7 +1310,9 @@
 "x": "Server menghentikan objek yang sedang bergerak karena RPC 99.",
 "dir": "server ke klien",
 "p": "UINT16 wObjectID",
-"ev": "onStopObject"
+"ev": "onStopObject",
+"xe": "Server stops an object that's moving because of RPC 99.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETNUMBERPLATE",
@@ -1121,7 +1323,9 @@
 "x": "Server mengganti teks pelat nomor kendaraan. Teks yang lebih dari 32 karakter dipotong klien.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT8 PlateLength, char[] PlateText",
-"ev": "onSetVehicleNumberPlate"
+"ev": "onSetVehicleNumberPlate",
+"xe": "Server changes a vehicle's number plate text. Anything over 32 characters gets cut off by the client.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRTOGGLEPLAYERSPECTATING",
@@ -1132,7 +1336,9 @@
 "x": "Server menyalakan atau mematikan mode menonton pemain. Saat menyala, kamera mengikuti objek yang dipilih RPC 126 atau 127.",
 "dir": "server ke klien",
 "p": "UINT32 spectating",
-"ev": "onTogglePlayerSpectating"
+"ev": "onTogglePlayerSpectating",
+"xe": "Server turns spectator mode on or off. When it's on, the camera follows whatever RPC 126 or 127 picked.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRPLAYERSPECTATEPLAYER",
@@ -1143,7 +1349,9 @@
 "x": "Server mengarahkan kamera menonton pemain lain, dengan mode potong atau halus.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 bSpecCamType",
-"ev": "onSpectatePlayer"
+"ev": "onSpectatePlayer",
+"xe": "Server points the spectator camera at another player, with cut or smooth mode.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRPLAYERSPECTATEVEHICLE",
@@ -1154,7 +1362,9 @@
 "x": "Server mengarahkan kamera menonton kendaraan lain.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT8 bSpecCamType",
-"ev": "onSpectateVehicle"
+"ev": "onSpectateVehicle",
+"xe": "Server points the spectator camera at a vehicle.",
+"dire": "server to client"
 },
 {
 "l": "RPC_REQUESTCLASS",
@@ -1166,7 +1376,9 @@
 "dir": "dua arah",
 "p": "int32 classId",
 "p2": "bool8 canSpawn, uint8 team, int32 skin, uint8 _unused, vector3d positon, float rotation, Int32Array3 weapons, Int32Array3 ammo",
-"ev": "onSendRequestClass / onRequestClassResponse"
+"ev": "onSendRequestClass / onRequestClassResponse",
+"xe": "Client sends its class choice to the server; the server replies with the class data: team, model, position, weapons, and ammo.",
+"dire": "both ways"
 },
 {
 "l": "RPC_REQUESTSPAWN",
@@ -1178,7 +1390,9 @@
 "dir": "dua arah",
 "p": "UINT8 bRequestResponse",
 "p2": "bool8 response",
-"ev": "onSendRequestSpawn / onRequestSpawnResponse"
+"ev": "onSendRequestSpawn / onRequestSpawnResponse",
+"xe": "Client asks if it can spawn now; the server replies yes or no.",
+"dire": "both ways"
 },
 {
 "l": "RPC_PICKEDUPPICKUP",
@@ -1189,7 +1403,9 @@
 "x": "Klien melaporkan pickup yang diambil, supaya server menghapusnya dari daftar.",
 "dir": "klien ke server",
 "p": "int32 pickupId",
-"ev": "onSendPickedUpPickup"
+"ev": "onSendPickedUpPickup",
+"xe": "Client reports a pickup it picked up, so the server can take it off its list.",
+"dire": "client to server"
 },
 {
 "l": "RPC_MENUSELECT",
@@ -1200,7 +1416,9 @@
 "x": "Klien mengirim baris menu yang dipilih pemain. Server menerimanya di OnPlayerSelectedMenuRow.",
 "dir": "klien ke server",
 "p": "uint8 row",
-"ev": "onSendMenuSelect"
+"ev": "onSendMenuSelect",
+"xe": "Client sends the menu row the player picked. The server gets it in OnPlayerSelectedMenuRow.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRSETPLAYERWANTEDLEVEL",
@@ -1211,7 +1429,9 @@
 "x": "Server menetapkan tingkat buronan pemain, yang menentukan jumlah dan agresivitas polisi.",
 "dir": "server ke klien",
 "p": "UINT8 bWantedLevel",
-"ev": "onSetPlayerWantedLevel"
+"ev": "onSetPlayerWantedLevel",
+"xe": "Server sets the player's wanted level, which decides how many cops there are and how aggressive they are.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSHOWTEXTDRAW",
@@ -1222,7 +1442,9 @@
 "x": "Server membuat textdraw untuk pemain: huruf, warna, kotak, bayangan, gaya, posisi, model, rotasi, dan zoom.",
 "dir": "server ke klien",
 "p": "UINT16 wTextDrawID, UINT8 Flags, float fLetterWidth, float fLetterHeight, UINT32 dLetterColor, float fLineWidth, float fLineHeight, UINT32 dBoxColor, UINT8 Shadow, UINT8 Outline, UINT32 dBackgroundColor, UINT8 Style, UINT8 Selectable, float fX, float fY, UINT16 wModelID, float fRotX, float fRotY, float fRotZ, float fZoom, INT16 wColor1, INT16 wColor2, UINT16 szTextLen, char[] szText",
-"ev": "onShowTextDraw"
+"ev": "onShowTextDraw",
+"xe": "Server creates a textdraw for a player: font, color, box, shadow, style, position, model, rotation, and zoom.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRTEXTDRAWHIDEFORPLAYER",
@@ -1233,7 +1455,9 @@
 "x": "Server menyembunyikan textdraw dari pemain tertentu.",
 "dir": "server ke klien",
 "p": "UINT16 wTextDrawID",
-"ev": "onTextDrawHide"
+"ev": "onTextDrawHide",
+"xe": "Server hides a textdraw from a specific player.",
+"dire": "server to client"
 },
 {
 "l": "RPC_VEHICLEDESTROYED",
@@ -1244,7 +1468,9 @@
 "x": "Klien melaporkan bahwa kendaraan hancur, supaya server memproses OnVehicleDeath.",
 "dir": "klien ke server",
 "p": "uint16 vehicleId",
-"ev": "onSendVehicleDestroyed"
+"ev": "onSendVehicleDestroyed",
+"xe": "Client reports that a vehicle was destroyed, so the server can run OnVehicleDeath.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRSERVERJOIN",
@@ -1255,7 +1481,9 @@
 "x": "Server menambahkan pemain ke daftar pemain aktif untuk klien: nomor, warna, status NPC, dan nama. Pasangan dari RPC 25.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT32 dColor, UINT8 isNPC, UINT8 PlayerNameLength, char[] PlayerName",
-"ev": "onPlayerJoin"
+"ev": "onPlayerJoin",
+"xe": "Server adds a player to the client's active player list: ID, color, NPC status, and name. The counterpart to RPC 25.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSERVERQUIT",
@@ -1266,7 +1494,9 @@
 "x": "Server memberi tahu klien bahwa pemain lain keluar, dengan alasan 0 untuk timeout, 1 untuk keluar sendiri, dan 2 untuk tendang atau blokir.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID, UINT8 reason",
-"ev": "onPlayerQuit"
+"ev": "onPlayerQuit",
+"xe": "Server tells the client another player left, with reason 0 for timeout, 1 for leaving on their own, and 2 for kick or ban.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRINITGAME",
@@ -1277,7 +1507,9 @@
 "x": "RPC pembuka setelah klien bergabung: aturan dunia, nama host, jam, cuaca, gravitasi, daftar model kendaraan yang dipakai, dan pengaturan lainnya.",
 "dir": "server ke klien",
 "p": "bool bZoneNames, bool bUseCJWalk, bool bAllowWeapons, bool bLimitGlobalChatRadius, float fGlobalChatRadius, bool bStuntBonus, float fNameTagDistance, bool bDisableEnterExits, bool bNameTagLOS, bool bManualVehEngineAndLights, UINT32 dSpawnsAvailable, UINT16 wPlayerID, bool bShowNameTags, UINT32 dShowPlayerMarkers, UINT8 bWorldTime, UINT8 bWeather, float fGravity, bool bLanMode, UINT32 dDeathDropMoney, bool bInstagib, UINT32 dOnfootRate, UINT32 dInCarRate, UINT32 dWeaponRate, UINT32 dMultiplier, UINT32 dLagCompMode, UINT8 length, char[] HostName, UINT8 bVehicleModels, UINT32 dVehicleFriendlyFire",
-"ev": "onInitGame"
+"ev": "onInitGame",
+"xe": "The opening RPC after a client joins: world rules, host name, clock, weather, gravity, the list of vehicle models in use, and other settings.",
+"dire": "server to client"
 },
 {
 "l": "RPC_MENUQUIT",
@@ -1287,7 +1519,9 @@
 "v": 140,
 "x": "Klien mengirim bahwa pemain menutup menu tanpa memilih baris.",
 "dir": "klien ke server",
-"ev": "onSendQuitMenu"
+"ev": "onSendQuitMenu",
+"xe": "Client sends that the player closed the menu without picking a row.",
+"dire": "client to server"
 },
 {
 "l": "RPC_SCRREMOVEPLAYERMAPICON",
@@ -1298,7 +1532,9 @@
 "x": "Server menghapus ikon peta berdasarkan nomornya.",
 "dir": "server ke klien",
 "p": "UINT8 bIconID",
-"ev": "onRemoveMapIcon"
+"ev": "onRemoveMapIcon",
+"xe": "Server removes a map icon by its ID.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERAMMO",
@@ -1309,7 +1545,9 @@
 "x": "Server menetapkan amunisi senjata yang sedang dipegang pemain.",
 "dir": "server ke klien",
 "p": "UINT8 bWeaponID, UINT16 wAmmo",
-"ev": "onSetWeaponAmmo"
+"ev": "onSetWeaponAmmo",
+"xe": "Server sets the ammo for the weapon the player is holding.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETGRAVITY",
@@ -1320,7 +1558,9 @@
 "x": "Server menetapkan gravitasi dunia. Nilai bawaan 0,008 dan nilai besar membuat lompatan jadi berat.",
 "dir": "server ke klien",
 "p": "float gravity",
-"ev": "onSetGravity"
+"ev": "onSetGravity",
+"xe": "Server sets world gravity. The default is 0.008, and big values make jumps feel heavy.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETVEHICLEHEALTH",
@@ -1331,7 +1571,9 @@
 "x": "Server menetapkan darah kendaraan. Di bawah 250 kendaraan berasap, dan di bawah 200 terbakar.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, float Health",
-"ev": "onSetVehicleHealth"
+"ev": "onSetVehicleHealth",
+"xe": "Server sets a vehicle's health. Under 250 it smokes, under 200 it catches fire.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRATTACHTRAILERTOVEHICLE",
@@ -1342,7 +1584,9 @@
 "x": "Server menempelkan trailer ke kendaraan penarik.",
 "dir": "server ke klien",
 "p": "UINT16 wTrailerID, UINT16 wVehicleID",
-"ev": "onAttachTrailerToVehicle"
+"ev": "onAttachTrailerToVehicle",
+"xe": "Server attaches a trailer to a tow vehicle.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRDETACHTRAILERFROMVEHICLE",
@@ -1353,7 +1597,9 @@
 "x": "Server melepas trailer dari kendaraan penarik.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID",
-"ev": "onDetachTrailerFromVehicle"
+"ev": "onDetachTrailerFromVehicle",
+"xe": "Server detaches a trailer from its tow vehicle.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETWEATHER",
@@ -1364,7 +1610,9 @@
 "x": "Server mengganti cuaca dunia, dari 0 cerah sampai 20 badai. Nilainya angka dari daftar cuaca SA-MP.",
 "dir": "server ke klien",
 "p": "UINT8 bWeatherID",
-"ev": "onSetWeather"
+"ev": "onSetWeather",
+"xe": "Server changes the world weather, from 0 for clear to 20 for storm. The value is an ID from the SA-MP weather list.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERSKIN",
@@ -1375,7 +1623,9 @@
 "x": "Server mengganti model pemain. Model yang tidak sah membuat pemain tidak terlihat, dan server tetap menganggapnya ada.",
 "dir": "server ke klien",
 "p": "UINT32 wPlayerID, UINT32 dSkinID",
-"ev": "onSetPlayerSkin"
+"ev": "onSetPlayerSkin",
+"xe": "Server changes the player's model. An invalid model makes the player invisible, and the server still thinks they're there.",
+"dire": "server to client"
 },
 {
 "l": "RPC_EXITVEHICLE",
@@ -1387,7 +1637,9 @@
 "dir": "dua arah",
 "p": "uint16 vehicleId",
 "p2": "uint16 playerId, uint16 vehicleId",
-"ev": "onSendExitVehicle / onPlayerExitVehicle"
+"ev": "onSendExitVehicle / onPlayerExitVehicle",
+"xe": "Client tells the server its player got out of a vehicle, with the vehicle ID.",
+"dire": "both ways"
 },
 {
 "l": "RPC_UPDATESCORESPINGSIPS",
@@ -1398,7 +1650,9 @@
 "x": "Klien meminta daftar skor dan ping diperbarui di papan skor, atau server mengirim angka baru untuk seorang pemain.",
 "dir": "dua arah",
 "p": "UINT16 wPlayerID, INT32 score, UINT32 ping",
-"ev": "onSendUpdateScoresAndPings / onUpdateScoresAndPings"
+"ev": "onSendUpdateScoresAndPings / onUpdateScoresAndPings",
+"xe": "Client asks for the score and ping list on the scoreboard to be refreshed, or the server sends new numbers for a player.",
+"dire": "both ways"
 },
 {
 "l": "RPC_SCRSETPLAYERINTERIOR",
@@ -1409,7 +1663,9 @@
 "x": "Server memindahkan pemain ke interior lain tanpa mengubah posisi di dunia luar.",
 "dir": "server ke klien",
 "p": "UINT8 bInteriorID",
-"ev": "onSetInterior"
+"ev": "onSetInterior",
+"xe": "Server moves the player to another interior without changing their position in the outside world.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERCAMERAPOS",
@@ -1420,7 +1676,9 @@
 "x": "Server menempatkan kamera pada posisi tertentu, misalnya untuk memotret lokasi.",
 "dir": "server ke klien",
 "p": "float lookposX, float lookposY, float lookposZ",
-"ev": "onSetCameraPosition"
+"ev": "onSetCameraPosition",
+"xe": "Server puts the camera at a given position, e.g. to take a shot of a location.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETPLAYERCAMERALOOKAT",
@@ -1431,7 +1689,9 @@
 "x": "Server mengarahkan kamera ke titik tertentu, dengan pilihan potong langsung atau bergeser halus.",
 "dir": "server ke klien",
 "p": "float lookposX, float lookposY, float lookposZ, UINT8 cutType",
-"ev": "onSetCameraLookAt"
+"ev": "onSetCameraLookAt",
+"xe": "Server points the camera at a point, with a choice of cutting straight there or sliding smoothly.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETVEHICLEPOS",
@@ -1442,7 +1702,9 @@
 "x": "Server memindahkan kendaraan ke posisi baru tanpa animasi.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, float x, float y, float z",
-"ev": "onSetVehiclePosition"
+"ev": "onSetVehiclePosition",
+"xe": "Server moves a vehicle to a new position with no animation.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETVEHICLEZANGLE",
@@ -1453,7 +1715,9 @@
 "x": "Server menetapkan sudut hadap kendaraan dalam derajat.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, float Angle",
-"ev": "onSetVehicleAngle"
+"ev": "onSetVehicleAngle",
+"xe": "Server sets which way a vehicle faces, in degrees.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETVEHICLEPARAMSFORPLAYER",
@@ -1464,7 +1728,9 @@
 "x": "Server mengatur status dasar kendaraan untuk pemain: apakah kendaraan jadi tujuan misi dan apakah pintunya terkunci.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT8 bObjective, UINT8 bDoorsLocked",
-"ev": "onSetVehicleParams"
+"ev": "onSetVehicleParams",
+"xe": "Server sets a vehicle's basic state for a player: whether it's a mission objective and whether its doors are locked.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRSETCAMERABEHINDPLAYER",
@@ -1475,7 +1741,9 @@
 "x": "Server mengembalikan kamera ke belakang pemain, misalnya setelah cutscene atau menonton.",
 "dir": "server ke klien",
 "p": "There are no parameters, just send this RPC to the player you wish to set the camera behind.",
-"ev": "onSetCameraBehind"
+"ev": "onSetCameraBehind",
+"xe": "Server puts the camera back behind the player, e.g. after a cutscene or spectating.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRWORLDPLAYERREMOVE",
@@ -1486,7 +1754,9 @@
 "x": "Server menghapus pemain lain dari dunia yang terlihat klien, misalnya karena keluar jangkauan. Panggilan baliknya OnPlayerStreamOut.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID",
-"ev": "onPlayerStreamOut"
+"ev": "onPlayerStreamOut",
+"xe": "Server removes another player from the world the client can see, e.g. because they went out of range. The callback is OnPlayerStreamOut.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRWORLDVEHICLEADD",
@@ -1497,7 +1767,9 @@
 "x": "Server menambahkan kendaraan ke dunia yang terlihat klien, lengkap dengan model, posisi, warna, dan status komponennya.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID, UINT32 ModelID, float X, float Y, float Z, float Angle, UINT8 InteriorColor1, UINT8 InteriorColor2, float Health, UINT8 interior, UINT32 DoorDamageStatus, UINT32 PanelDamageStatus, UINT8 LightDamageStatus, UINT8 tireDamageStatus, UINT8 addSiren, UINT8 modslot0, UINT8 modslot1, UINT8 modslot2, UINT8 modslot3, UINT8 modslot4, UINT8 modslot5, UINT8 modslot6, UINT8 modslot7, UINT8 modslot8, UINT8 modslot9, UINT8 modslot10, UINT8 modslot11, UINT8 modslot12, UINT8 modslot13, UINT8 PaintJob, UINT32 BodyColor1, UINT32 BodyColor2",
-"ev": "onVehicleStreamIn"
+"ev": "onVehicleStreamIn",
+"xe": "Server adds a vehicle to the world the client can see, with model, position, colors, and component state.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRWORLDVEHICLEREMOVE",
@@ -1508,7 +1780,9 @@
 "x": "Server menghapus kendaraan dari dunia yang terlihat klien.",
 "dir": "server ke klien",
 "p": "UINT16 wVehicleID",
-"ev": "onVehicleStreamOut"
+"ev": "onVehicleStreamOut",
+"xe": "Server removes a vehicle from the world the client can see.",
+"dire": "server to client"
 },
 {
 "l": "RPC_SCRWORLDPLAYERDEATH",
@@ -1519,7 +1793,9 @@
 "x": "Server menandai pemain lain mati di klien, sehingga mayatnya tampil di tanah sampai dihapus.",
 "dir": "server ke klien",
 "p": "UINT16 wPlayerID",
-"ev": "onPlayerDeath"
+"ev": "onPlayerDeath",
+"xe": "Server marks another player as dead on the client, so their body shows on the ground until it's removed.",
+"dire": "server to client"
 },
 {
 "l": "PACKET_INTERNAL_PING",
@@ -1528,7 +1804,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 6,
 "x": "Ping internal RakNet untuk menjaga koneksi tetap hidup. Dikirim berkala tanpa melibatkan server game.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "RakNet's internal ping, keeps the connection alive. Sent regularly, without involving the game server.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_PING",
@@ -1537,7 +1815,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 7,
 "x": "Ping biasa dari klien ke server, dipakai untuk mengukur waktu tempuh paket.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "A normal ping from client to server, used to measure packet round-trip time.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_PING_OPEN_CONNECTIONS",
@@ -1546,7 +1826,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 8,
 "x": "Ping untuk koneksi yang belum selesai dibuka, dipakai saat klien masih menyambung.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Ping for connections that aren't fully open yet, used while the client is still connecting.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTED_PONG",
@@ -1555,7 +1837,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 9,
 "x": "Jawaban atas ping, berisi waktu yang dipakai server untuk membalas.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Reply to a ping, with how long the server took to answer.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_REQUEST_STATIC_DATA",
@@ -1564,7 +1848,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 10,
 "x": "Permintaan data statis yang dipakai saat sinkronisasi awal, misalnya daftar aturan server.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Request for static data used during the first sync, e.g. the server rules list.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTION_REQUEST",
@@ -1573,7 +1859,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 11,
 "x": "Permintaan membuka koneksi ke server, berisi sandi dan data awal klien.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Request to open a connection to the server, with the password and the client's initial data.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_AUTH_KEY",
@@ -1582,7 +1870,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 12,
 "x": "Pertukaran kunci otentikasi RakNet. Tanpa paket ini klien tidak boleh mengirim RPC.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "RakNet auth key exchange. Without this packet the client can't send RPCs.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_BROADCAST_PINGS",
@@ -1591,7 +1881,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 14,
 "x": "Sebaran alamat server untuk pencarian server di jaringan lokal.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Broadcast of server addresses for finding servers on the local network.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_SECURED_CONNECTION_RESPONSE",
@@ -1600,7 +1892,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 15,
 "x": "Jawaban koneksi yang sudah dienkripsi, dikirim server sebelum pertukaran kunci selesai.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Reply for an encrypted connection, sent by the server before the key exchange is done.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_SECURED_CONNECTION_CONFIRMATION",
@@ -1609,7 +1903,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 16,
 "x": "Konfirmasi bahwa kedua sisi sudah memakai kunci enkripsi yang sama.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Confirmation that both sides are using the same encryption key.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_RPC_MAPPING",
@@ -1618,7 +1914,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 17,
 "x": "Tabel pemetaan nomor RPC yang dikenal server, dikirim sekali setelah koneksi.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Table mapping the RPC IDs the server knows, sent once after connecting.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_SET_RANDOM_NUMBER_SEED",
@@ -1627,7 +1925,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 19,
 "x": "Benih bilangan acak untuk enkripsi bitstream, supaya kedua sisi menghasilkan urutan yang sama.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Random number seed for bitstream encryption, so both sides produce the same sequence.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_RPC",
@@ -1636,7 +1936,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 20,
 "x": "Pembungkus RPC: nomor RPC dan isi bitstream-nya. Semua RPC SA-MP lewat paket ini.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "RPC wrapper: RPC ID and its bitstream contents. Every SA-MP RPC goes through this packet.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_RPC_REPLY",
@@ -1645,7 +1947,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 21,
 "x": "Jawaban untuk RPC yang dikirim dengan permintaan balasan.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Reply to an RPC that was sent asking for a reply.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_DETECT_LOST_CONNECTIONS",
@@ -1654,7 +1958,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 23,
 "x": "Pemeriksaan koneksi yang tidak aktif. Klien yang tidak menjawab dianggap terputus.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Check for inactive connections. A client that doesn't answer counts as disconnected.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_OPEN_CONNECTION_REQUEST",
@@ -1663,7 +1969,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 24,
 "x": "Permintaan membuka koneksi kedua, misalnya dari server ke klien lain.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Request to open a second connection, e.g. from the server to another client.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_OPEN_CONNECTION_REPLY",
@@ -1672,7 +1980,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 25,
 "x": "Jawaban atas permintaan koneksi, berisi alamat dan nomor pemain yang diberikan.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Reply to a connection request, with the address and player ID given out.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTION_COOKIE",
@@ -1681,7 +1991,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 26,
 "x": "Cookie koneksi yang harus dikirim balik untuk membuktikan alamat klien.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Connection cookie that has to be sent back to prove the client's address.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_RSA_PUBLIC_KEY_MISMATCH",
@@ -1690,7 +2002,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 28,
 "x": "Server menolak klien karena kunci publik tidak cocok dengan yang tercatat.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server rejects the client because its public key doesn't match the one on record.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTION_ATTEMPT_FAILED",
@@ -1699,7 +2013,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 29,
 "x": "Pemberitahuan bahwa percobaan koneksi gagal, dengan alasan dari RakNet.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Notice that a connection attempt failed, with the reason from RakNet.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_NEW_INCOMING_CONNECTION",
@@ -1708,7 +2024,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 30,
 "x": "Server memberi tahu bahwa ada koneksi masuk dari sistem lain.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server says there's an incoming connection from another system.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_NO_FREE_INCOMING_CONNECTIONS",
@@ -1717,7 +2035,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 31,
 "x": "Server menolak koneksi karena slot koneksi masuk sudah penuh.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server rejects the connection because the incoming connection slots are full.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_DISCONNECTION_NOTIFICATION",
@@ -1726,7 +2046,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 32,
 "x": "Pemberitahuan penutupan koneksi secara rapi, biasanya karena keluar sendiri.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Notice that a connection is closing cleanly, usually because someone quit on their own.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTION_LOST",
@@ -1735,7 +2057,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 33,
 "x": "Koneksi hilang tanpa penutupan rapi, ditandai setelah beberapa kali ping gagal.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Connection lost without a clean close, marked after a few failed pings.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTION_REQUEST_ACCEPTED",
@@ -1744,7 +2068,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 34,
 "x": "Server menerima permintaan koneksi dari klien.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server accepts the client's connection request.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_INITIALIZE_ENCRYPTION",
@@ -1753,7 +2079,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 35,
 "x": "Server meminta klien mulai memakai enkripsi.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server asks the client to start using encryption.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_CONNECTION_BANNED",
@@ -1762,7 +2090,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 36,
 "x": "Alamat klien diblokir di tingkat server, biasanya karena dilarang masuk.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "The client's address is blocked at server level, usually because it's banned.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_INVALID_PASSWORD",
@@ -1771,7 +2101,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 37,
 "x": "Koneksi ditolak karena sandi server salah.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Connection rejected because the server password is wrong.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_MODIFIED_PACKET",
@@ -1780,7 +2112,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 38,
 "x": "Paket ditolak karena isinya tidak utuh, biasanya karena enkripsi atau urutan bit yang salah.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Packet rejected because its contents aren't intact, usually down to encryption or a wrong bit order.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_PONG",
@@ -1789,7 +2123,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 39,
 "x": "Jawaban ping yang memuat waktu klien dan waktu server, dipakai menghitung ping.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Ping reply with the client time and server time, used to work out ping.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_TIMESTAMP",
@@ -1798,7 +2134,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 40,
 "x": "Penanda waktu dari server untuk menyelaraskan jam kedua sisi.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Timestamp from the server to line up both sides' clocks.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_RECEIVED_STATIC_DATA",
@@ -1807,7 +2145,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 41,
 "x": "Server mengirim data statis yang diminta klien, misalnya aturan dan daftar pemain.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server sends the static data the client asked for, e.g. rules and the player list.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_REMOTE_DISCONNECTION_NOTIFICATION",
@@ -1816,7 +2156,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 42,
 "x": "Server memberi tahu bahwa klien lain menutup koneksi dengan rapi.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server says another client closed its connection cleanly.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_REMOTE_CONNECTION_LOST",
@@ -1825,7 +2167,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 43,
 "x": "Server memberi tahu bahwa klien lain kehilangan koneksi.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server says another client lost its connection.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_REMOTE_NEW_INCOMING_CONNECTION",
@@ -1834,7 +2178,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 44,
 "x": "Server memberi tahu bahwa klien lain membuka koneksi baru.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server says another client opened a new connection.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_REMOTE_EXISTING_CONNECTION",
@@ -1843,7 +2189,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 45,
 "x": "Server memberi tahu bahwa klien lain sudah terhubung sebelumnya.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server says another client was already connected.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_REMOTE_STATIC_DATA",
@@ -1852,7 +2200,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 46,
 "x": "Server mengirim data statis milik klien lain.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "Server sends another client's static data.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_ADVERTISE_SYSTEM",
@@ -1861,7 +2211,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 56,
 "x": "Iklan sistem di jaringan lokal, dipakai pencarian server.",
-"dir": "raknet"
+"dir": "raknet",
+"xe": "System advertisement on the local network, used for server discovery.",
+"dire": "raknet"
 },
 {
 "l": "PACKET_VEHICLE_SYNC",
@@ -1871,7 +2223,9 @@
 "v": 200,
 "x": "Sinkronisasi pengemudi: kendaraan, tombol, posisi, kecepatan, darah kendaraan, darah pemain, senjata, sirene, dan trailer.",
 "dir": "masuk",
-"p": "UINT16 vehicle_id, UINT16 lrkey, UINT16 udkey, UINT16 keys, float quat_w, float quat_x, float quat_y, float quat_z, float X, float Y, float Z, float velocity_x, float velocity_y, float velocity_z, float vehicle_health, UINT8 player_health, UINT8 player_armour, 2 bit additional_key, 6 bit weapon_id, UINT8 siren_state, UINT8 landing_gear_state, UINT16 trailer_id, float train_speed"
+"p": "UINT16 vehicle_id, UINT16 lrkey, UINT16 udkey, UINT16 keys, float quat_w, float quat_x, float quat_y, float quat_z, float X, float Y, float Z, float velocity_x, float velocity_y, float velocity_z, float vehicle_health, UINT8 player_health, UINT8 player_armour, 2 bit additional_key, 6 bit weapon_id, UINT8 siren_state, UINT8 landing_gear_state, UINT16 trailer_id, float train_speed",
+"xe": "Driver sync: vehicle, keys, position, velocity, vehicle health, player health, weapon, siren, and trailer.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_RCON_COMMAND",
@@ -1881,7 +2235,9 @@
 "v": 201,
 "x": "Perintah konsol dari klien ke server, misalnya `rcon` yang diketik di skrip.",
 "dir": "masuk",
-"p": "UINT32 text_length, char[] cmd_text"
+"p": "UINT32 text_length, char[] cmd_text",
+"xe": "Console command from client to server, e.g. `rcon` typed in a script.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_RCON_RESPONCE",
@@ -1890,7 +2246,9 @@
 "d": "dist/lib/sampfuncs.lua",
 "v": 202,
 "x": "Balasan perintah konsol, satu baris per paket.",
-"dir": "masuk"
+"dir": "masuk",
+"xe": "Console command reply, one line per packet.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_AIM_SYNC",
@@ -1900,7 +2258,9 @@
 "v": 203,
 "x": "Sinkronisasi bidik: mode kamera, arah pandang, posisi kamera, sudut bidik, dan perbesaran.",
 "dir": "masuk",
-"p": "UINT8 cam_mode, float cam_front_vec_x, float cam_front_vec_y, float cam_front_vec_z, float cam_pos_x, float cam_pos_y, float cam_pos_z, float aim_z, 2 bit weapon_state, 6 bit cam_zoom, UINT8 aspect_ratio"
+"p": "UINT8 cam_mode, float cam_front_vec_x, float cam_front_vec_y, float cam_front_vec_z, float cam_pos_x, float cam_pos_y, float cam_pos_z, float aim_z, 2 bit weapon_state, 6 bit cam_zoom, UINT8 aspect_ratio",
+"xe": "Aim sync: camera mode, view direction, camera position, aim angle, and zoom.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_WEAPONS_UPDATE",
@@ -1910,7 +2270,9 @@
 "v": 204,
 "x": "Pembaruan senjata: tiga belas pasang slot dan amunisi untuk satu sasaran pemain atau aktor.",
 "dir": "masuk",
-"p": "UINT16 target_player, UINT16 target_actor, 13 pasang slot/weapon/ammo UINT8 dan UINT16"
+"p": "UINT16 target_player, UINT16 target_actor, 13 pasang slot/weapon/ammo UINT8 dan UINT16",
+"xe": "Weapons update: thirteen slot/ammo pairs for one player or actor target.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_STATS_UPDATE",
@@ -1920,7 +2282,9 @@
 "v": 205,
 "x": "Pembaruan statistik klien: uang dan tingkat mabuk yang tampil di HUD.",
 "dir": "masuk",
-"p": "INT32 money, INT32 drunk_level"
+"p": "INT32 money, INT32 drunk_level",
+"xe": "Client stats update: money and drunk level shown on the HUD.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_BULLET_SYNC",
@@ -1930,7 +2294,9 @@
 "v": 206,
 "x": "Sinkronisasi peluru: titik asal, titik sasaran, jarak meleset, dan senjata yang dipakai.",
 "dir": "masuk",
-"p": "UINT8 hit_type, UINT16 hit_id, float origin_x, float origin_y, float origin_z, float hit_pos_x, float hit_pos_y, float hit_pos_z, float offset_x, float offset_y, float offset_z, UINT8 weapon_id"
+"p": "UINT8 hit_type, UINT16 hit_id, float origin_x, float origin_y, float origin_z, float hit_pos_x, float hit_pos_y, float hit_pos_z, float offset_x, float offset_y, float offset_z, UINT8 weapon_id",
+"xe": "Bullet sync: origin point, target point, miss distance, and the weapon used.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_PLAYER_SYNC",
@@ -1940,7 +2306,9 @@
 "v": 207,
 "x": "Sinkronisasi pemain berjalan: tombol, posisi, rotasi, darah, armor, senjata, aksi khusus, kecepatan, dan animasi.",
 "dir": "masuk",
-"p": "UINT16 lrKey, UINT16 udKey, UINT16 keys, float X, float Y, float Z, float quat_w, float quat_x, float quat_y, float quat_z, UINT8 health, UINT8 armour, 2 bit additional_key, 6 bit weapon_id, UINT8 special_action, float velocity_x, float velocity_y, float velocity_z, float surf_offset_x, float surf_offset_y, float surf_offset_z, UINT16 surfing_vehicle_id, INT16 animation_id, INT16 animation_flags"
+"p": "UINT16 lrKey, UINT16 udKey, UINT16 keys, float X, float Y, float Z, float quat_w, float quat_x, float quat_y, float quat_z, UINT8 health, UINT8 armour, 2 bit additional_key, 6 bit weapon_id, UINT8 special_action, float velocity_x, float velocity_y, float velocity_z, float surf_offset_x, float surf_offset_y, float surf_offset_z, UINT16 surfing_vehicle_id, INT16 animation_id, INT16 animation_flags",
+"xe": "On-foot player sync: keys, position, rotation, health, armor, weapon, special action, velocity, and animation.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_MARKERS_SYNC",
@@ -1950,7 +2318,9 @@
 "v": 208,
 "x": "Sinkronisasi penanda pemain di peta, dikirim klien ke server maupun sebaliknya.",
 "dir": "dua arah",
-"p": "UINT32 players_count, lalu per pemain: UINT16 player_id, bool stream_marker, INT16 X, INT16 Y, INT16 Z"
+"p": "UINT32 players_count, lalu per pemain: UINT16 player_id, bool stream_marker, INT16 X, INT16 Y, INT16 Z",
+"xe": "Player marker sync for the map, sent client to server and the other way too.",
+"dire": "both ways"
 },
 {
 "l": "PACKET_UNOCCUPIED_SYNC",
@@ -1960,7 +2330,9 @@
 "v": 209,
 "x": "Sinkronisasi kendaraan tanpa pengemudi: posisi, rotasi, kecepatan, kecepatan sudut, dan darah.",
 "dir": "masuk",
-"p": "UINT16 vehicle_id, UINT8 seat_id, float roll_x, float roll_y, float roll_z, float direction_x, float direction_y, float direction_z, float X, float Y, float Z, float velocity_x, float velocity_y, float velocity_z, float angular_velocity_x, float angular_velocity_y, float angular_velocity_z, float vehicle_health"
+"p": "UINT16 vehicle_id, UINT8 seat_id, float roll_x, float roll_y, float roll_z, float direction_x, float direction_y, float direction_z, float X, float Y, float Z, float velocity_x, float velocity_y, float velocity_z, float angular_velocity_x, float angular_velocity_y, float angular_velocity_z, float vehicle_health",
+"xe": "Unoccupied vehicle sync: position, rotation, velocity, angular velocity, and health.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_TRAILER_SYNC",
@@ -1970,7 +2342,9 @@
 "v": 210,
 "x": "Sinkronisasi trailer: posisi, rotasi, kecepatan, dan kecepatan sudutnya.",
 "dir": "masuk",
-"p": "UINT16 trailer_id, float X, float Y, float Z, float quat_w, float quat_x, float quat_y, float quat_z, float velocity_x, float velocity_y, float velocity_z, float angular_velocity_x, float angular_velocity_y, float angular_velocity_z"
+"p": "UINT16 trailer_id, float X, float Y, float Z, float quat_w, float quat_x, float quat_y, float quat_z, float velocity_x, float velocity_y, float velocity_z, float angular_velocity_x, float angular_velocity_y, float angular_velocity_z",
+"xe": "Trailer sync: position, rotation, velocity, and angular velocity.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_PASSENGER_SYNC",
@@ -1980,7 +2354,9 @@
 "v": 211,
 "x": "Sinkronisasi penumpang: kursi, status menembak dari kendaraan, senjata, darah, dan posisi.",
 "dir": "masuk",
-"p": "UINT16 vehicle_id, 2 bit drive_by, 6 bit seat_id, 2 bit additional_key, 6 bit weapon_id, UINT8 health, UINT8 armour, UINT16 lrkey, UINT16 udkey, UINT16 keys, float X, float Y, float Z"
+"p": "UINT16 vehicle_id, 2 bit drive_by, 6 bit seat_id, 2 bit additional_key, 6 bit weapon_id, UINT8 health, UINT8 armour, UINT16 lrkey, UINT16 udkey, UINT16 keys, float X, float Y, float Z",
+"xe": "Passenger sync: seat, drive-by state, weapon, health, and position.",
+"dire": "incoming"
 },
 {
 "l": "PACKET_SPECTATOR_SYNC",
@@ -1990,7 +2366,9 @@
 "v": 212,
 "x": "Sinkronisasi penonton: tombol, posisi, dan sudut pandang saat menonton pemain lain.",
 "dir": "masuk",
-"p": "UINT16 lrkey, UINT16 udkey, UINT16 keys, float X, float Y, float Z"
+"p": "UINT16 lrkey, UINT16 udkey, UINT16 keys, float X, float Y, float Z",
+"xe": "Spectator sync: keys, position, and view angle while watching another player.",
+"dire": "incoming"
 }
 ]
 }
