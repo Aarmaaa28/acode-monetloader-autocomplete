@@ -1,31 +1,29 @@
 # Monetloader AutoComplete
 
-An Acode plugin for writing MonetLoader Lua scripts for GTA SA-MP. It gives you autocomplete,
-tooltips, typo markers, and a docs panel. All the data comes from the
-[xefinity/MonetLoaderOSS](https://github.com/xefinity/MonetLoaderOSS) 3.8.0 source and the Lua
-libraries bundled with it.
+Acode plugin for writing MonetLoader Lua scripts (GTA SA-MP). You get autocomplete, tooltips,
+typo checking, and a docs panel. The data is pulled from
+[xefinity/MonetLoaderOSS](https://github.com/xefinity/MonetLoaderOSS) 3.8.0 and the Lua libs
+that ship with it.
 
-## What you get
+## What it does
 
-- Suggestions as you type: opcodes, `samp*` functions, `imgui.` and `mimgui` members,
-  `sampfuncs.`, `sampev.`, module names inside `require("...")`, and even keys from local tables
-  in the file you're editing.
-- Tooltips with the signature, a description, the opcode, and which file it came from.
-- Misspelled names get flagged, with a "Ganti ke ..." ("Change to ...") button to fix them on
-  the spot.
-- A "Dokumentasi" (Documentation) button on the right side of the editor.
-- A docs panel with 14 tabs, from Indeks (Index), Mulai dari nol (Starting from scratch), and
-  Galat (Errors) to Font Awesome. The Opcode and Panduan (Guides) tabs have sub-tabs of their
-  own. You can swipe the panel sideways to switch tabs.
+- Completions while you type: opcodes, `samp*` functions, members of `imgui.` and `mimgui`,
+  `sampfuncs.`, `sampev.`, module names in `require("...")`, even keys from local tables in the
+  open file.
+- Tooltips show the signature, what the thing does, its opcode, and where it came from.
+- Typos get marked. Tap "Ganti ke ..." and it swaps in the right name.
+- There's a "Dokumentasi" button on the right side of the editor. That opens the docs.
+- The docs panel has 14 tabs: Indeks, Mulai dari nol, Galat, Font Awesome, and the rest. Opcode
+  and Panduan have sub-tabs of their own. Swipe sideways to move between tabs.
 
-## What's in the data
+## Data
 
 | Section | Count | Source |
 | --- | --- | --- |
 | Game opcodes | 1,483 | `cpp/script/opcodes.cpp` + Sanny Builder Library |
 | mimgui | 798 | `dist/lib/mimgui/` |
 | SA-MP and RakNet functions | 388 | `cpp/script/luafuncs.cpp`, `dist/lib/sampfuncs.lua` |
-| `dist/lib` libraries | 349 | `requests`, `socket`, `copas`, `ltn12`, `memory`, and others |
+| `dist/lib` libs | 349 | `requests`, `socket`, `copas`, `ltn12`, `memory`, and more |
 | `samp.events` events | 199 | `dist/lib/samp/events.lua` |
 | `widgets.lua` constants | 189 | `dist/lib/widgets.lua` |
 | Natives, audio, rendering, globals | 151 | `cpp/script/`, `cpp/game/` |
@@ -33,15 +31,15 @@ libraries bundled with it.
 | Modules and script lifecycle events | 32 | `script_manager.cpp` |
 | RPC and packet numbers | 138 + 51 | `sampfuncs.lua`, RPC List samp-packet-list |
 
-In total there are 3,646 entries, 27 guide pages, 37 opcode categories, and 16 error messages.
-The opcode descriptions are in Indonesian.
+3,646 entries in total, plus 27 guide pages, 37 opcode categories, and 16 error messages. The
+opcode descriptions are still in Indonesian.
 
 ## Contributing
 
-Want to help? Fork this repo, make a branch, and send a pull request. Chat on Discord:
+PRs welcome. Fork it, make a branch, send a pull request. Or come chat on Discord:
 **https://discord.gg/bZmNuJFT2c**
 
 ## License
 
-This plugin is MIT-licensed; see [LICENSE](LICENSE) for the full text. The data comes from
-MonetLoaderOSS, which is GPL-3.0, and the icons are from Font Awesome 6 Free (CC BY 4.0).
+MIT, see [LICENSE](LICENSE). Data is from MonetLoaderOSS (GPL-3.0), icons are from Font
+Awesome 6 Free (CC BY 4.0).
