@@ -6,13 +6,8 @@ import fa from "./data/fa.json";
 import faFont from "./data/fa_font.json";
 
 const data = db.items.concat(rpc.items);
-let lang = "en";
-let enabled = true;
-let minChars = 1;
-let attached = false;
-let lastError = "";
-let maxShown = 60;
-let cm = null;
+let lang = "en", enabled = true, minChars = 1, maxShown = 60;
+let cm = null, attached = false, lastError = "";
 
 const pick = (en, id) => (lang === "id" ? id || en : en || id) || "";
 const desc = (e) => pick(e.xe, e.x);
@@ -224,7 +219,6 @@ function inline(src, ids) {
     })
     .replace(/<[^>]+>/g, (tag) => (/^<\/?(b|i|s|u|del|em|strong|code|kbd|sup|sub|mark|small|br|span|abbr)[\s/>]/i.test(tag)
       ? hold(tag.replace(/ on\w+="[^"]*"/gi, "")) : "\u0002" + tag.slice(1)));
-  // escape first, emphasis after, held pieces go back last
   s = esc(s.replace(/\u0000(\d+)\u0000/g, (m, i) => "\u0001" + i + "\u0001"))
     .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
     .replace(/__(\S(?:.*?\S)?)__/g, "<strong>$1</strong>")
@@ -372,12 +366,11 @@ for (const e of data) {
 }
 const lookup = (name) => byLabel.get(name) || byLabel.get("imgui." + name) || null;
 
-// names people reach for first get a boost
 const rank = {};
 "main wait isSampAvailable sampRegisterChatCommand sampAddChatMessage sampSendChat sampShowDialog require PLAYER_PED script_name lua_thread.create print"
   .split(" ").forEach((name, i) => { rank[name] = 400 - i * 8; });
 
-// what a typed prefix like "sampev." or "sf." actually points at
+// typed prefix -> module, "sampev." and friends
 const alias = {
   imgui: "mimgui", mimgui: "mimgui", sf: "samp", sampfuncs: "samp",
   samp: "samp.events", sampev: "samp.events", wg: "widgets", widgets: "widgets",
@@ -393,7 +386,6 @@ const snippets = [
     'imgui.OnFrame(function() return show[0] end, function()\n  imgui.Begin("${title}", show)\n  ${}\n  imgui.End()\nend)'],
 ];
 
-// where the cursor sits: comment, string, require("..."), member access, plain name
 function context(text, pos) {
   const line = text.slice(text.lastIndexOf("\n", pos - 1) + 1, pos);
   let quote = 0;
@@ -436,7 +428,7 @@ function context(text, pos) {
 
 const inString = (text, pos) => ["comment", "string"].includes(context(text, pos).kind);
 
-// tables and requires defined in the open file, so their keys can complete too
+// tables and requires in the open file, for member completion
 function locals(text) {
   const found = new Map();
   const opening = /(?:^|\n)\s*(?:local\s+)?([A-Za-z_]\w*)\s*=\s*\{/g;
@@ -475,7 +467,6 @@ function describe(e) {
   try {
     hl = window.acode.require("codeHighlight");
   } catch {
-    // older Acode has no codeHighlight; plain text is fine
   }
   code.className = (hl && hl.HIGHLIGHT_CLASS) || "cm-highlighted";
   code.textContent = text;
@@ -561,7 +552,7 @@ function complete(text, pos, explicit) {
       else if (at === 0) score = 600 - Math.min(200, e.l.length);
       else if (at > 0) score = 200 - Math.min(150, at);
       else {
-        // camelCase initials, so "sgcp" finds sampGetCharPos and friends
+        // camelCase initials: "sgcp" finds sampGetCharPos
         let step = 1;
         let camel = e.l[0].toLowerCase() === typed[0];
         for (let k = 1; camel && k < typed.length; k++) {
@@ -622,7 +613,6 @@ function complete(text, pos, explicit) {
   return options.length ? { from: pos - ctx.prefix.length, options } : null;
 }
 
-// closest known name within edit distance 2, same first three letters
 function typo(name) {
   let best = null;
   let score = 3;
@@ -698,7 +688,6 @@ function copyText(text) {
     try {
       field.setSelectionRange(0, text.length);
     } catch {
-      // some WebViews refuse this; select() already picked everything
     }
     let done = false;
     try {
@@ -716,8 +705,7 @@ function copyText(text) {
   return Promise.resolve(legacy());
 }
 
-// markdown part -> cards. parts with rows:true are long entry lists,
-// shown a page at a time behind a "load more" button
+// rows:true parts are long lists, shown a page at a time
 function cards(part) {
   if (part.rows) {
     const box = el("section");
@@ -810,7 +798,6 @@ function listing(items, title, intro, opcodeOnly) {
   const body = items.slice()
     .sort((a, b) => (a.l < b.l ? -1 : a.l > b.l ? 1 : 0))
     .map((e) => {
-      // backticks off: the signature column already renders as code
       const sig = String(e.s || (e.v !== undefined ? e.l + " = " + e.v : e.l)).replace(/`/g, "");
       const lines = [
         [pick("Signature", "Tanda panggil"), sig],
@@ -914,10 +901,8 @@ function indexPage(api) {
   ];
 }
 
-// Font Awesome tab: glyphs come from the base85 fonts in fa_font.json,
-// loaded only when the tab opens
-let faSheet = null;
-let faLists = null;
+// glyphs load only when the Font Awesome tab opens
+let faSheet = null, faLists = null;
 
 function faEntries() {
   const onlySolid = new Set(fa.onlySolid);
@@ -1079,7 +1064,6 @@ function startPage() {
       try {
         localStorage.setItem("monet-start-done", JSON.stringify(now));
       } catch {
-        // storage can be refused; the tick still works for this session
       }
     });
     const head = el("p", "step-h");
@@ -1094,9 +1078,7 @@ function startPage() {
     .concat([card]);
 }
 
-// tabs, built once per language since titles are baked in
-let pages = null;
-let subs = null;
+let pages = null, subs = null;
 const cache = new Map();
 
 function pageList() {
@@ -1168,19 +1150,16 @@ function pageList() {
   return pages;
 }
 
-function subPages(id) {
-  const spec = subs && subs[id];
-  if (!spec) return [];
-  return spec.pages || spec.groups.flatMap((g) => g.pages);
-}
-
-function pageContent(page) {
-  const real = page.guide || page;
-  if (!cache.has(real.id)) cache.set(real.id, real.build());
-  return cache.get(real.id);
-}
-
 function mountPanel() {
+  const subList = (id) => {
+    const spec = subs && subs[id];
+    return spec ? spec.pages || spec.groups.flatMap((g) => g.pages) : [];
+  };
+  const cached = (p) => {
+    const real = p.guide || p;
+    if (!cache.has(real.id)) cache.set(real.id, real.build());
+    return cache.get(real.id);
+  };
   const root = el("div");
   root.id = "monet";
   const bar = el("div", "bar");
@@ -1224,7 +1203,7 @@ function mountPanel() {
       (data.length - fromSource) + " nomor RPC dan paket). Ikon Font Awesome 6 Free (OFL 1.1). Glif diambil dari fAwesome6.lua.")));
 
   const list = pageList();
-  const pageOf = (id) => list.find((p) => p.id === id) || subPages("panduan").find((p) => p.id === id) || null;
+  const pageOf = (id) => list.find((p) => p.id === id) || subList("panduan").find((p) => p.id === id) || null;
   let current = null;
   let fillToken = 0;
 
@@ -1303,7 +1282,7 @@ function mountPanel() {
       const slots = [];
       for (const entry of list) {
         const entries = subs[entry.id]
-          ? subPages(entry.id).filter((p) => p !== entry)
+          ? subList(entry.id).filter((p) => p !== entry)
           : entry.build ? [entry] : [];
         for (const sub of entries) {
           const group = el("div");
@@ -1319,14 +1298,14 @@ function mountPanel() {
       const fill = () => {
         if (token !== fillToken) return;
         for (const end = Math.min(slots.length, at + 2); at < end; at++) {
-          for (const node of pageContent(slots[at][1])) slots[at][0].appendChild(node);
+          for (const node of cached(slots[at][1])) slots[at][0].appendChild(node);
         }
         filter(box.value);
         if (at < slots.length) setTimeout(fill, 0);
       };
       fill();
     } else {
-      const parts = pageContent(page);
+      const parts = cached(page);
       for (const node of parts) body.appendChild(node);
       if (!parts.length) body.appendChild(el("p", "empty", pick("Nothing here yet.", "Halaman ini belum ada isinya.")));
     }
@@ -1411,7 +1390,6 @@ function mountPanel() {
     try {
       localStorage.setItem("monet-tab", current);
     } catch {
-      // last tab just won't be remembered
     }
   }
 
@@ -1428,7 +1406,6 @@ function mountPanel() {
     bar.appendChild(button);
   }
 
-  // swipe or alt+arrow moves between tabs; sub-tabbed tabs open on their guide
   function step(direction) {
     let at = tabs.findIndex((entry) => entry.id === current || (entry.guide && entry.guide.id === current));
     if (at < 0) at = 0;
@@ -1478,7 +1455,6 @@ function mountPanel() {
       try {
         window.acode.require("openUrl")(out.dataset.href);
       } catch {
-        // no openUrl in this Acode; the link stays dead
       }
       return;
     }
@@ -1530,7 +1506,6 @@ function mountPanel() {
   try {
     saved = localStorage.getItem("monet-tab");
   } catch {
-    // fresh start below
   }
   const restored = saved === "*" ? tabs[0] : saved && pageOf(saved);
   show(restored || list[0]);
@@ -1538,18 +1513,13 @@ function mountPanel() {
 }
 
 const PLUGIN_ID = "com.monetloader.autocomplete";
-let page = null;
-let panel = null;
-let side = null;
-let view = null;
-let box = null;
-let timers = [];
+let page = null, panel = null, side = null, view = null, box = null, timers = [];
 
-// a reloaded plugin leaves its old hooks behind; only the newest copy answers
+// only the newest copy answers after a reload
 const session = {};
 const mine = () => window.__monetOwner === session;
 
-// acode.require throws for modules this Acode version doesn't have
+// acode.require throws on modules this Acode doesn't have
 function need(name) {
   try {
     return window.acode.require(name);
@@ -1572,23 +1542,15 @@ function setLang(code, redraw) {
   try {
     localStorage.setItem("monet-lang", lang);
   } catch {
-    // setting still applies for this session
   }
   pages = null;
   subs = null;
   cache.clear();
   panel = null;
-  saveSettings();
+  save();
   sideButton(true);
   if (redraw === "panel") showPanel();
   else if (redraw === "home") home();
-}
-
-function saveSettings() {
-  const store = need("settings");
-  if (!store) return;
-  store.value[PLUGIN_ID] = { enabled, minChars, maxShown, lang };
-  if (store.update) store.update();
 }
 
 function closeTip(host) {
@@ -1617,8 +1579,7 @@ function attach() {
     };
   }
   if (!cm.state || !cm.view) return;
-  // kept on window so a plugin reload reuses the same compartment and can
-  // replace the old copy's extensions instead of stacking a second set
+  // on window, so a reload replaces the old extensions instead of stacking
   if (!box) box = window.__monetBox || (window.__monetBox = new cm.state.Compartment());
   const panes = (manager.panes || []).map((pane) => pane && pane.editor).filter(Boolean);
   for (const live of new Set([...panes, manager.editor].filter(Boolean))) {
@@ -1634,8 +1595,7 @@ function attach() {
       lastError = String(error && error.message || error);
       continue;
     }
-    // keep the file's saved state in sync, or the next switch restores the
-    // state from before this dispatch and the extensions vanish again
+    // sync the saved state, or the next switch restores the pre-dispatch one
     const pane = live.__editorPane || (manager.panes || []).find((p) => p && p.editor === live);
     const file = (pane && pane.activeFile) || (manager.editor === live ? manager.activeFile : null);
     if (file && file.type === "editor") file.session = live.state;
@@ -1660,8 +1620,7 @@ function completionSource(context) {
   return result && { from: result.from, validFor: /^[\w.]*$/, options: result.options };
 }
 
-let ext = null;
-let kick = null;
+let ext = null, kick = null;
 
 function extensions() {
   if (ext) return ext;
@@ -1704,7 +1663,7 @@ function extensions() {
         create(self) {
           const box = el("div", "monet-hover");
           box.appendChild(describe(entry));
-          // touch screens never send mouseleave, so close on any tap or key
+          // no mouseleave on touch, close on tap or key
           const shut = () => closeTip(self);
           document.addEventListener("pointerdown", shut, true);
           document.addEventListener("keydown", shut, true);
@@ -1764,7 +1723,7 @@ function extensions() {
   return ext;
 }
 
-// the state swap can land a beat after the event, so check again shortly after
+// the swap can land after the event, so check again shortly
 function reattach() {
   if (!mine()) return;
   attach();
@@ -1853,14 +1812,12 @@ function home() {
   host.appendChild(wrap);
 }
 
-// sideButton only exists in newer Acode, so the side button is a bonus
 function sideButton(recreate) {
   if (side && recreate) {
     try {
       side.hide();
     } catch {
-      // already gone
-    }
+      }
     side = null;
   }
   if (side) {
@@ -1880,13 +1837,6 @@ function sideButton(recreate) {
   side.show();
 }
 
-// settings labels are static in Acode, so they carry both languages
-const settings = [
-  { key: "lang", text: "Language / Bahasa (en/id)", prompt: "en", value: "en" },
-  { key: "enabled", text: "Suggestions while typing / Saran saat ngetik", checkbox: true, value: true },
-  { key: "minChars", text: "Minimum letters before suggestions / Huruf minimal sebelum saran muncul", prompt: "1", promptType: "number", value: 1 },
-  { key: "maxShown", text: "Max suggestions shown / Saran maksimal yang ditampilkan", prompt: "60", promptType: "number", value: 60 },
-];
 
 function save(key, value) {
   if (key === "lang") {
@@ -1896,13 +1846,16 @@ function save(key, value) {
   if (key === "enabled") enabled = !!value;
   else {
     const n = parseInt(value, 10);
-    // caps keep the suggestion list light on a phone
     if (n > 0) {
       if (key === "minChars") minChars = Math.min(n, 3);
       if (key === "maxShown") maxShown = Math.min(n, 200);
     }
   }
-  saveSettings();
+  const store = need("settings");
+  if (store) {
+    store.value[PLUGIN_ID] = { enabled, minChars, maxShown, lang };
+    if (store.update) store.update();
+  }
 }
 
 function start(host) {
@@ -1914,7 +1867,6 @@ function start(host) {
   try {
     stored = localStorage.getItem("monet-lang");
   } catch {
-    // English default below
   }
   lang = (saved && saved.lang) || stored || "en";
   if (lang !== "id") lang = "en";
@@ -1953,7 +1905,6 @@ function start(host) {
       manager.on(name, reattach);
     }
   }
-  // last chance before a keystroke lands in a state that lost the extensions
   for (const name of ["focusin", "pointerdown", "beforeinput"]) {
     document.addEventListener(name, reattach, true);
   }
@@ -1973,7 +1924,6 @@ function stop() {
     try {
       side.hide();
     } catch {
-      // already gone
     }
     side = null;
   }
@@ -1999,7 +1949,6 @@ function stop() {
           live.dispatch({ effects: box.reconfigure([]) });
         }
       } catch {
-        // pane already gone
       }
     }
     for (const file of manager.files || []) {
@@ -2020,6 +1969,11 @@ function stop() {
 }
 
 if (window.acode) {
-  window.acode.setPluginInit(PLUGIN_ID, (baseUrl, $page) => start($page), { list: settings, cb: save });
+  window.acode.setPluginInit(PLUGIN_ID, (baseUrl, $page) => start($page), { list: [
+  { key: "lang", text: "Language / Bahasa (en/id)", prompt: "en", value: "en" },
+  { key: "enabled", text: "Suggestions while typing / Saran saat ngetik", checkbox: true, value: true },
+  { key: "minChars", text: "Minimum letters before suggestions / Huruf minimal sebelum saran muncul", prompt: "1", promptType: "number", value: 1 },
+  { key: "maxShown", text: "Max suggestions shown / Saran maksimal yang ditampilkan", prompt: "60", promptType: "number", value: 60 },
+], cb: save });
   window.acode.setPluginUnmount(PLUGIN_ID, stop);
 }

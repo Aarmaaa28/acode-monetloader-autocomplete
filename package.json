@@ -3,25 +3,15 @@
   "version": "1.1.0",
   "private": true,
   "description": "MonetLoader Lua autocomplete and docs for Acode / Autocomplete dan dokumentasi Lua MonetLoader untuk Acode",
-  "author": "Aarmaaa28",
-  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Aarmaaa28/monetloader-autocomplete.git"
-  },
-  "homepage": "https://github.com/Aarmaaa28/monetloader-autocomplete",
-  "bugs": {
-    "url": "https://github.com/Aarmaaa28/monetloader-autocomplete/issues"
+    "url": "https://github.com/Aarmaaa28/acode-monetloader-autocomplete.git"
   },
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "dev": "node scripts/build.mjs --watch"
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
-  },
-  "engines": {
-    "node": ">=20.19"
   }
 }

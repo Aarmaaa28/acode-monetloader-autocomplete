@@ -1,6 +1,4 @@
 node_modules/
 dist/
-preview.html
-__pycache__/
-*.pyc
+plugin.zip
 .DS_Store
