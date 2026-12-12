@@ -9,7 +9,9 @@ import faFont from "./data/fa_font.json";
 const data = db.items.concat(rpc.items);
 let lang = "en";
 let enabled = true;
-let minChars = 2;
+let minChars = 1;
+let attached = false;
+let lastError = "";
 let maxShown = 60;
 let cm = null;
 
@@ -1612,7 +1614,7 @@ function closeTip(host) {
 // current state already has the extensions.
 function attach() {
   const manager = window.editorManager;
-  if (!manager || !manager.isCodeMirror) return;
+  if (!manager) return;
   if (!cm) {
     cm = need("codemirror") || {
       state: need("@codemirror/state"),
@@ -1627,12 +1629,18 @@ function attach() {
   if (!box) box = window.__monetBox || (window.__monetBox = new cm.state.Compartment());
   const panes = (manager.panes || []).map((pane) => pane && pane.editor).filter(Boolean);
   for (const live of new Set([...panes, manager.editor].filter(Boolean))) {
-    if (!live.state || box.get(live.state) === extensions()) continue;
+    if (!live.state || !live.dispatch || box.get(live.state) === extensions()) continue;
     view = live;
     ensureStyle();
-    live.dispatch({ effects: box.get(live.state) === undefined
-      ? cm.state.StateEffect.appendConfig.of(box.of(extensions()))
-      : box.reconfigure(extensions()) });
+    try {
+      live.dispatch({ effects: box.get(live.state) === undefined
+        ? cm.state.StateEffect.appendConfig.of(box.of(extensions()))
+        : box.reconfigure(extensions()) });
+      attached = true;
+    } catch (error) {
+      lastError = String(error && error.message || error);
+      continue;
+    }
     // keep the file's saved state in sync, or the next switch restores the
     // state from before this dispatch and the extensions vanish again
     const pane = live.__editorPane || (manager.panes || []).find((p) => p && p.editor === live);
@@ -1647,7 +1655,13 @@ function attach() {
 // query never settles, it just re-runs forever and no popup ever opens.
 function completionSource(context) {
   if (!mine()) return null;
-  const result = complete(context.state.doc.toString(), context.pos, context.explicit);
+  let result = null;
+  try {
+    result = complete(context.state.doc.toString(), context.pos, context.explicit);
+  } catch (error) {
+    lastError = String(error && error.message || error);
+    return null;
+  }
   // filter off: complete() already ranked these, and CodeMirror's own matcher
   // would drop the substring and camelCase hits
   return result && { from: result.from, filter: false, options: result.options };
@@ -1667,7 +1681,7 @@ function extensions() {
   if (cm.autocomplete && cm.autocomplete.startCompletion && cm.view.EditorView) {
     list.push(cm.view.EditorView.updateListener.of((update) => {
       if (!enabled || !mine() || !update.docChanged) return;
-      if (!update.transactions.some((tr) => tr.isUserEvent("input.type"))) return;
+      if (!update.transactions.some((tr) => tr.isUserEvent("input"))) return;
       clearTimeout(kick);
       kick = setTimeout(() => {
         if (!mine() || cm.autocomplete.completionStatus(update.view.state)) return;
@@ -1758,11 +1772,6 @@ function extensions() {
   return ext;
 }
 
-function detach() {
-  closeTip();
-  view = null;
-}
-
 // the state swap can land a beat after the event, so check again shortly after
 function reattach() {
   if (!mine()) return;
@@ -1820,7 +1829,31 @@ function home() {
   const open = el("button", "open", pick("Open the docs", "Buka dokumentasi"));
   open.type = "button";
   open.addEventListener("click", showPanel);
-  wrap.append(title, list, langBar, open,
+  attach();
+  const store = need("settings");
+  const app = (store && store.value) || {};
+  const yes = pick("on", "menyala");
+  const no = pick("off", "mati");
+  const status = el("ul");
+  for (const line of [
+    pick("Suggestions: ", "Saran: ") + (enabled ? yes : no) +
+      pick(", from ", ", mulai ") + minChars + pick(" letter(s)", " huruf"),
+    pick("Editor hook: ", "Hook editor: ") + (attached
+      ? pick("attached", "terpasang") : pick("not attached yet, open a file", "belum terpasang, buka file dulu")),
+    "Acode Live autocompletion: " + (app.liveAutoCompletion === false ? no : yes) +
+      ", Language completion: " + (app.languageCompletion === false ? no : yes),
+    ...(app.languageCompletion === false ? [pick(
+      "Language completion is off, and Acode then skips plugin suggestions entirely. Turn it on in Settings, Editor settings.",
+      "Language completion mati, dan Acode jadi melewati saran dari plugin sama sekali. Nyalakan di Settings, Editor settings.")] : []),
+    ...(lastError ? [pick("Last error: ", "Galat terakhir: ") + lastError] : []),
+  ]) status.appendChild(el("li", null, line));
+  if (!enabled) {
+    const turnOn = el("button", "open", pick("Turn suggestions on", "Nyalakan saran"));
+    turnOn.type = "button";
+    turnOn.addEventListener("click", () => { save("enabled", true); home(); });
+    wrap.appendChild(turnOn);
+  }
+  wrap.append(title, list, langBar, open, status,
     el("p", "fine", pick("Data from the GPL-3.0 source (MonetLoaderOSS).",
       "Data dari source GPL-3.0 (MonetLoaderOSS).")));
   const host = page.body || page;
@@ -1859,7 +1892,7 @@ function sideButton(recreate) {
 const settings = [
   { key: "lang", text: "Language / Bahasa (en/id)", prompt: "en", value: "en" },
   { key: "enabled", text: "Suggestions while typing / Saran saat ngetik", checkbox: true, value: true },
-  { key: "minChars", text: "Minimum letters before suggestions / Huruf minimal sebelum saran muncul", prompt: "2", promptType: "number", value: 2 },
+  { key: "minChars", text: "Minimum letters before suggestions / Huruf minimal sebelum saran muncul", prompt: "1", promptType: "number", value: 1 },
   { key: "maxShown", text: "Max suggestions shown / Saran maksimal yang ditampilkan", prompt: "60", promptType: "number", value: 60 },
 ];
 
@@ -1873,7 +1906,7 @@ function save(key, value) {
     const n = parseInt(value, 10);
     // caps keep the suggestion list light on a phone
     if (n > 0) {
-      if (key === "minChars") minChars = Math.min(n, 6);
+      if (key === "minChars") minChars = Math.min(n, 3);
       if (key === "maxShown") maxShown = Math.min(n, 200);
     }
   }
@@ -1895,12 +1928,32 @@ function start(host) {
   if (lang !== "id") lang = "en";
   if (saved) {
     if (typeof saved.enabled === "boolean") enabled = saved.enabled;
-    if (saved.minChars > 0) minChars = saved.minChars;
+    if (saved.minChars > 0) minChars = Math.min(saved.minChars, 3);
     if (saved.maxShown > 0) maxShown = saved.maxShown;
   }
   reattach();
   for (const ms of [600, 1400, 3000, 6000]) setTimeout(() => mine() && attach(), ms);
-  sideButton();
+  try { sideButton(); } catch { /* bonus button only */ }
+  try {
+    const commands = need("commands");
+    if (commands && commands.addCommand) {
+      commands.addCommand({
+        name: "monetloader.showSuggestions",
+        description: "MonetLoader: show suggestions",
+        exec: () => {
+          attach();
+          const live = window.editorManager && window.editorManager.editor;
+          if (live && cm && cm.autocomplete) cm.autocomplete.startCompletion(live);
+          return true;
+        },
+      });
+      commands.addCommand({
+        name: "monetloader.openDocs",
+        description: "MonetLoader: open docs",
+        exec: () => { showPanel(); return true; },
+      });
+    }
+  } catch { /* command palette is a bonus too */ }
   const manager = window.editorManager;
   if (manager && manager.on) {
     for (const name of ["switch-file", "file-loaded", "new-file", "rename-file",
@@ -1912,11 +1965,18 @@ function start(host) {
   for (const name of ["focusin", "pointerdown", "beforeinput"]) {
     document.addEventListener(name, reattach, true);
   }
-  home();
+  try { home(); } catch { /* page is a bonus too */ }
 }
 
 function stop() {
   if (window.__monetOwner === session) window.__monetOwner = null;
+  try {
+    const commands = need("commands");
+    if (commands && commands.removeCommand) {
+      commands.removeCommand("monetloader.showSuggestions");
+      commands.removeCommand("monetloader.openDocs");
+    }
+  } catch { /* already gone */ }
   if (side) {
     try {
       side.hide();
@@ -1930,7 +1990,8 @@ function stop() {
   }
   for (const timer of timers) clearTimeout(timer);
   timers = [];
-  detach();
+  closeTip();
+  view = null;
   const manager = window.editorManager;
   if (manager && manager.off) {
     for (const name of ["switch-file", "file-loaded", "new-file", "rename-file",
