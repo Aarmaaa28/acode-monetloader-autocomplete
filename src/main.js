@@ -218,7 +218,7 @@ function inline(src, ids) {
       return hold('<span class="' + (href[0] === "#" ? "jump" : "out") + '" data-href="' + safe + '">' + esc(label) + "</span>");
     })
     .replace(/<[^>]+>/g, (tag) => (/^<\/?(b|i|s|u|del|em|strong|code|kbd|sup|sub|mark|small|br|span|abbr)[\s/>]/i.test(tag)
-      ? hold(tag.replace(/ on\w+="[^"]*"/gi, "")) : "\u0002" + tag.slice(1)));
+      ? hold(tag.replace(/\s[^>]*?(\/?)>$/, "$1>")) : "\u0002" + tag.slice(1)));
   s = esc(s.replace(/\u0000(\d+)\u0000/g, (m, i) => "\u0001" + i + "\u0001"))
     .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
     .replace(/__(\S(?:.*?\S)?)__/g, "<strong>$1</strong>")
@@ -390,7 +390,8 @@ function context(text, pos) {
   const line = text.slice(text.lastIndexOf("\n", pos - 1) + 1, pos);
   let quote = 0;
   let comment = false;
-  let long = text.lastIndexOf("--[[", pos) > text.lastIndexOf("]]", pos);
+  const open = [...text.slice(0, pos).matchAll(/--\[(=*)\[/g)].pop();
+  let long = !!open && text.lastIndexOf("]" + open[1] + "]", pos) < open.index;
   for (let i = 0; i < line.length && !comment; i++) {
     const c = line[i];
     if (long) {
@@ -509,7 +510,7 @@ function complete(text, pos, explicit) {
     if (enumGroup) {
       for (const member of enumGroup.members) {
         if (!member.toLowerCase().startsWith(typed)) continue;
-        const value = Object.hasOwn(enumGroup.values, member) ? enumGroup.values[member] : 0;
+        const value = enumGroup.values && Object.hasOwn(enumGroup.values, member) ? enumGroup.values[member] : 0;
         push(null, member, {
           detail: String(value), type: "enum",
           note: member + " = " + value + ", " + pick("member of", "anggota") + " `" + enumGroup.l + "`. " + desc(enumGroup),
@@ -532,7 +533,7 @@ function complete(text, pos, explicit) {
     } else if (module && byModule.has(module)) {
       for (const e of byModule.get(module)) if (e.l.toLowerCase().startsWith(typed)) push(e, e.l);
     } else {
-      for (const key of scope.get(ctx.root) || []) {
+      for (const key of Array.isArray(scope.get(ctx.root)) ? scope.get(ctx.root) : []) {
         if (!key.toLowerCase().startsWith(typed)) continue;
         push(null, key, {
           detail: "field " + ctx.root, type: "property",
@@ -1435,7 +1436,8 @@ function mountPanel() {
   });
 
   function follow(hash) {
-    const id = decodeURIComponent(hash.replace(/^#/, ""));
+    let id = hash.replace(/^#/, "");
+    try { id = decodeURIComponent(id); } catch { /* keep raw */ }
     const target = id && pageOf(id);
     if (target) {
       show(target);
@@ -1451,7 +1453,7 @@ function mountPanel() {
     const jump = closest(".jump[data-href^='#']");
     if (jump) return follow(jump.dataset.href);
     const out = closest(".out[data-href]");
-    if (out) {
+    if (out && /^https?:\/\//i.test(out.dataset.href)) {
       try {
         window.acode.require("openUrl")(out.dataset.href);
       } catch {
@@ -1488,7 +1490,8 @@ function mountPanel() {
     }
     const copy = closest(".copy-button");
     if (copy) {
-      const pre = copy.closest(".code").querySelector("pre");
+      const pre = copy.closest(".code") && copy.closest(".code").querySelector("pre");
+      if (!pre) return;
       copyText(pre.textContent.replace(/\n+$/, ""))
         .then((done) => copied(pick("Code example", "Contoh kode"), done));
     }
@@ -1513,7 +1516,7 @@ function mountPanel() {
 }
 
 const PLUGIN_ID = "com.monetloader.autocomplete";
-let page = null, panel = null, side = null, view = null, box = null, timers = [];
+let page = null, panel = null, side = null, view = null, box = null, timers = [], started = false;
 
 // only the newest copy answers after a reload
 const session = {};
@@ -1652,7 +1655,7 @@ function extensions() {
       if (!word || (word.from === pos && side < 0) || (word.to === pos && side > 0)) return null;
       if (inString(target.state.doc.toString(), word.from)) return null;
       const head = target.state.sliceDoc(Math.max(0, word.from - 60), word.to);
-      const chain = /[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/g.exec(head);
+      const chain = /[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$/.exec(head);
       const entry = lookup((chain && chain[0]) || target.state.sliceDoc(word.from, word.to));
       if (!entry) return null;
       return {
@@ -1859,6 +1862,8 @@ function save(key, value) {
 }
 
 function start(host) {
+  if (started) return;
+  started = true;
   page = host || null;
   window.__monetOwner = session;
   const store = need("settings");
@@ -1873,10 +1878,10 @@ function start(host) {
   if (saved) {
     if (typeof saved.enabled === "boolean") enabled = saved.enabled;
     if (saved.minChars > 0) minChars = Math.min(saved.minChars, 3);
-    if (saved.maxShown > 0) maxShown = saved.maxShown;
+    if (saved.maxShown > 0) maxShown = Math.min(saved.maxShown, 200);
   }
   reattach();
-  for (const ms of [600, 1400, 3000, 6000]) setTimeout(() => mine() && attach(), ms);
+  for (const ms of [600, 1400, 3000, 6000]) timers.push(setTimeout(() => mine() && attach(), ms));
   try { sideButton(); } catch { /* bonus button only */ }
   try {
     const commands = need("commands");
@@ -1912,6 +1917,9 @@ function start(host) {
 }
 
 function stop() {
+  started = false;
+  attached = false;
+  clearTimeout(kick);
   if (window.__monetOwner === session) window.__monetOwner = null;
   try {
     const commands = need("commands");
